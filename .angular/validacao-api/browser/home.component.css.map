@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/pages/home/home.component.scss", "src/app/pages/home/home.component.scss"],
+  "sourcesContent": [".painel-admin {\n  max-width: 34rem;\n  margin: 2rem auto;\n  padding: 1rem;\n}\r\n", ".painel-admin {\n  max-width: 34rem;\n  margin: 2rem auto;\n  padding: 1rem;\n}\n/*# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VSb290IjoiIiwic291cmNlcyI6WyJmaWxlOi8vL0Q6L1BST0pFVE9TX1BFU1NPQUlTL0FHUk9QUk9ERVMvYWdyb3Byb2Rlcy9zcmMvYXBwL3BhZ2VzL2hvbWUvaG9tZS5jb21wb25lbnQuc2NzcyJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiQUFBQTtFQUNFO0VBQ0E7RUFDQSIsInNvdXJjZXNDb250ZW50IjpbIi5wYWluZWwtYWRtaW4ge1xuICBtYXgtd2lkdGg6IDM0cmVtO1xuICBtYXJnaW46IDJyZW0gYXV0bztcbiAgcGFkZGluZzogMXJlbTtcbn1cclxuIl19 */"],
+  "mappings": ";AAAA,CAAA;AACE,aAAA;AACA,UAAA,KAAA;AACA,WAAA;ACCF;",
+  "names": []
+}

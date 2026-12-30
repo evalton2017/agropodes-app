@@ -1,3 +1,11 @@
+export interface CalendarioAgricola {
+  referencia: string;
+  limite: string;
+  vigente: string;
+  mes_inicio: number;
+  opcoes: {safra: string; inicio: string; fim: string; parcial: boolean; tipo: string}[];
+}
+
 import {inject, Injectable} from '@angular/core';
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {map, Observable} from 'rxjs';
@@ -22,6 +30,31 @@ import {FiltrosDashboard} from '../pages/dashboard/service/dashboard-filtro.serv
 
 
 
+export interface SafraEmEspera {
+  id: number;
+  nome_gleba: string;
+  cultura: string;
+  safra: string;
+  municipio_ibge: number;
+  plantio: string;
+  status: string;
+  motivo_espera: string | null;
+  status_processamento: string;
+  status_zarc: string;
+  motivo_zarc: string | null;
+  status_elegibilidade_atestado: string;
+}
+
+export interface EventoAlertaZarc {
+  id: number;
+  codigo: string;
+  severidade: string;
+  acao: string;
+  criado_em: string;
+  ator_sub: string | null;
+  ativo: boolean;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -29,6 +62,12 @@ export class GlebaService {
   private readonly http = inject(HttpClient);
 
   private readonly baseUrl = `${environment.urlProc}/gleba`;
+
+  desativarGleba(id: number): Observable<{id_gleba: number; ativo: boolean}> {
+    return this.http.patch<{id_gleba: number; ativo: boolean}>(
+      `${environment.urlProc}/glebas/${id}/estado`, {ativo: false});
+  }
+
 
   buscarSafra(idGleba: number): Observable<SafrasGlebaAPIResponse> {
     return this.http.get<SafrasGlebaAPIResponse>(
@@ -76,6 +115,24 @@ export class GlebaService {
 
   validarZarcSimplificado(payload: ValidarZarcRequest): Observable<ValidarZarcSimplificadoResponse> {
     return this.http.post<ValidarZarcSimplificadoResponse>(`${environment.urlProc}/produtor/validar-zarc`, payload);
+  }
+
+  calendarioAgricola(municipio: number, cultura: string): Observable<CalendarioAgricola> {
+    return this.http.get<CalendarioAgricola>(environment.urlProc + '/produtor/calendario-agricola', {
+      params: {municipio_ibge: municipio, cultura}
+    });
+  }
+
+  listarEsperas() {
+    return this.http.get<SafraEmEspera[]>(environment.urlProc + '/produtor/planejamentos');
+  }
+
+  listarAlertasZarc(id: number) {
+    return this.http.get<EventoAlertaZarc[]>(environment.urlProc + '/produtor/planejamentos/' + id + '/alertas');
+  }
+
+  confirmarCenario(id: number, cenario_zarc: string) {
+    return this.http.put<{mensagem: string}>(environment.urlProc + '/produtor/planejamentos/' + id + '/cenario', {cenario_zarc});
   }
 
   public obtenerJanelaGeralZarc(cultura: string, municipioIbge: number, safra: string): Observable<JanelaGeralZarcResponse> {

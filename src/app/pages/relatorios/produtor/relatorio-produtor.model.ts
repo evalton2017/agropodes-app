@@ -6,14 +6,21 @@ export type TipoEventoLinhaTempo = 'Estimado' | 'Realizado' | 'Pendente';
 export interface CardGleba {
   nome_gleba: string;
   cultura_principal: string;
+  cultura_identificada?: string | null;
   safra: string;
   periodo_analisado: string;
   status_atestado: string;
+  status_processamento?: string | null;
+  status_elegibilidade_atestado?: string | null;
   data_emissao_atestado: string | Date;
   area_hectares: number;
 }
 
 export interface ResumoConformidade {
+  ambiental_status?: string | null;
+  agricola_status?: string | null;
+  zarc_status?: string | null;
+  produtividade_status?: string | null;
   ambiental_conforme: boolean;
   agricola_conforme: boolean;
   boas_praticas_conforme: boolean;
@@ -33,14 +40,18 @@ export interface InformacoesGleba {
 
 export interface EventoLinhaTempo {
   fase: string;
-  data_evento: string | Date;
+  data_evento: string | Date | null;
   tipo: string;
 }
 
 export interface MetricasProdutividade {
-  declarado_sacas_ha: number;
-  estimado_ia_sacas_ha: number;
-  referencia_regional_sacas_ha: number;
+  declarado_sacas_ha: number | null;
+  estimado_ia_sacas_ha: number | null;
+  referencia_regional_sacas_ha: number | null;
+  status_compatibilidade?: string | null;
+  metodologia?: string | null;
+  hash_estimativa?: string | null;
+  unidade?: string;
 }
 
 export interface DadosAtestado {

@@ -5,6 +5,10 @@
     <span class="unidade-label">sc/ha</span>
   </div>
 
+  @if (dados.estimativas_em_revisao) {
+    <p role="status">Estimativa em revisão manual. O valor pode ser revisto.</p>
+  }
+  <p>Histórico das estimativas por mês de cálculo.</p>
   <div class="card-produtividade-layout">
     <!-- Bloco Esquerdo: Métricas Numéricas Corrigidas Conforme o Protótipo -->
     <div class="metricas-grid">
@@ -21,12 +25,6 @@
       </div>
 
       <div class="metrica-item">
-        <!-- Protótipo: Esta linha indica a produtividade mínima calculada ou totalizador estável -->
-        <span class="metrica-title">Mínima Estimada</span>
-        <span class="metrica-value">{{ (dados.media_geral_sc_ha * 0.8) | number:'1.1-1':'pt-BR' }} sc/ha</span>
-      </div>
-
-      <div class="metrica-item">
         <span class="metrica-title">Área Total</span>
         <span class="metrica-value">{{ dados.area_total_ha | number:'1.2-2':'pt-BR' }} ha</span>
       </div>
@@ -35,7 +33,7 @@
 
     <!-- Bloco Central: Gráfico de Evolução (Perfeito) -->
     <div class="canvas-container">
-      <canvas #chartCanvas></canvas>
+      <canvas #chartCanvas aria-label="Estimativas por mês de cálculo" role="img"></canvas>
     </div>
   </div>
 

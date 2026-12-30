@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/components/modal/email/contato-modal.component.scss", "src/app/components/modal/email/contato-modal.component.scss"],
+  "sourcesContent": ["@charset \"UTF-8\";\n.test-environment-container {\n  display: flex;\n  align-items: center;\n  gap: 12px; /* Espaço entre o texto e o botão */\n  justify-content: center;\n}\n/*# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VSb290IjoiIiwic291cmNlcyI6WyJmaWxlOi8vL0Q6L1BST0pFVE9TX1BFU1NPQUlTL0FHUk9QUk9ERVMvYWdyb3Byb2Rlcy9zcmMvYXBwL2NvbXBvbmVudHMvbW9kYWwvZW1haWwvY29udGF0by1tb2RhbC5jb21wb25lbnQuc2NzcyJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiO0FBQUE7RUFDRTtFQUNBO0VBQ0E7RUFDQSIsInNvdXJjZXNDb250ZW50IjpbIi50ZXN0LWVudmlyb25tZW50LWNvbnRhaW5lciB7XHJcbiAgZGlzcGxheTogZmxleDtcclxuICBhbGlnbi1pdGVtczogY2VudGVyO1xyXG4gIGdhcDogMTJweDsgLyogRXNwYcOnbyBlbnRyZSBvIHRleHRvIGUgbyBib3TDo28gKi9cclxuICBqdXN0aWZ5LWNvbnRlbnQ6IGNlbnRlcjtcclxufVxyXG4iXX0= */", ".test-environment-container {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 12px; /* Espaço entre o texto e o botão */\r\n  justify-content: center;\r\n}\r\n"],
+  "mappings": ";;;ACAA,CAAA;AACE,WAAA;AACA,eAAA;AACA,OAAA;AACA,mBAAA;ADEF;",
+  "names": []
+}

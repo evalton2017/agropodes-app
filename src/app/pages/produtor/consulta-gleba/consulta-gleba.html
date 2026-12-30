@@ -1,4 +1,6 @@
 <div class="consulta-glebas-main-container">
+  @if (erroDesativacao()) { <p role="alert" style="color:#b42318">{{ erroDesativacao() }}</p> }
+
 
   <!-- SEÇÃO DE CARREGAMENTO ASSÍNCRONO -->
   @if (carregando()) {
@@ -63,6 +65,11 @@
                   <div class="actions-buttons-flex-row">
                     <button class="btn-action-icon view" title="Visualizar" (click)="visualizarGleba(gleba.idGleba)">
                       <mat-icon>visibility</mat-icon>
+                    </button>
+
+                    <button class="btn-action-icon" title="Desativar gleba" aria-label="Desativar gleba"
+                            [disabled]="desativando() !== null" (click)="desativarGleba(gleba.idGleba)">
+                      <mat-icon>archive</mat-icon>
                     </button>
 
                     <button class="btn-action-icon edit" title="Alterar Cultura" (click)="editarGleba(gleba)">

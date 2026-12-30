@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/routes/compartilhado.routes.ts"],
+  "sourcesContent": ["import { Routes } from '@angular/router';\r\nimport { authGuard } from '../auth/auth.guard';\r\n\r\nexport const COMPARTILHADO_ROUTES: Routes = [\r\n  {\r\n    path: '',\r\n    canActivate: [authGuard],\r\n    children: [\r\n      {\r\n        path: 'consulta-car',\r\n        data: { roles: ['USER_ADMIN', 'USER_ANALISTA', 'USER_PRODUTOR'] },\r\n        loadComponent: () =>\r\n          import('../components/consulta-car/consulta-car.component').then(m => m.ConsultaCarComponent)\r\n      },\r\n      {\r\n        path: 'glebas/detalhe/:id',\r\n        data: { roles: ['USER_PRODUTOR', 'USER_ANALISTA'] },\r\n        loadComponent: () =>\r\n          import('../pages/monitoramento/analista/components/glebas-list/gleba-detalhe/gleba-detalhe').then(m => m.AppGlebaDetalheComponent)\r\n      }\r\n    ]\r\n  }\r\n];\r\n"],
+  "mappings": ";;;;;;;;;;;;;AAGO,IAAM,uBAA+B;EAC1C;IACE,MAAM;IACN,aAAa,CAAC,SAAS;IACvB,UAAU;MACR;QACE,MAAM;QACN,MAAM,EAAE,OAAO,CAAC,cAAc,iBAAiB,eAAe,EAAC;QAC/D,eAAe,MACb,OAAO,qBAAmD,EAAE,KAAK,OAAK,EAAE,oBAAoB;;MAEhG;QACE,MAAM;QACN,MAAM,EAAE,OAAO,CAAC,iBAAiB,eAAe,EAAC;QACjD,eAAe,MACb,OAAO,qBAAoF,EAAE,KAAK,OAAK,EAAE,wBAAwB;;;;;",
+  "names": []
+}

@@ -5,6 +5,8 @@ import {MatButtonModule} from '@angular/material/button';
 import {MatCardModule} from '@angular/material/card';
 import {MatIconModule} from '@angular/material/icon';
 import Keycloak from 'keycloak-js';
+import {RouterLink} from '@angular/router';
+import {PessoaService} from '../../service/pessoa.service';
 import {DashboardAnalistaComponent} from '../dashboard/dashboard-analista/dashboard-analista.component';
 import {DashboardProdutorComponent} from '../dashboard/dashboard-produtor/dashboard-produtor';
 import {HomePublicoComponent} from './home-publico.component/home-publico.component';
@@ -14,6 +16,7 @@ import {HomePublicoComponent} from './home-publico.component/home-publico.compon
   standalone: true,
   imports: [
     CommonModule,
+    RouterLink,
     MatToolbarModule,
     MatButtonModule,
     MatCardModule,
@@ -26,6 +29,7 @@ import {HomePublicoComponent} from './home-publico.component/home-publico.compon
   styleUrls: ['./home.component.scss']
 })
 export class HomeComponent {
+  readonly pessoaService = inject(PessoaService);
   private readonly keycloak = inject(Keycloak);
 
 

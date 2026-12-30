@@ -1,73 +1,34 @@
-<div class="mapa-card-container">
-  <!-- CABEÇALHO DO MAPA -->
-  <div class="mapa-header">
-    <div class="mapa-titulo">
-      <h3>Mapa Interativo 3D - Propriedades do Solo</h3>
-      <span class="subtext">CRS EPSG:4326 | Portaria MAPA 3.7</span>
+<div class="mapa-card">
+  <header class="mapa-header">
+    <div>
+      <h3>Mapa de vigor vegetativo</h3>
+      <p>
+        @if (captura(); as data) { Captura da safra · {{ data | date:'dd/MM/yyyy':'UTC' }} }
+        @if (total()) { · {{ total() }} {{ total() === 1 ? 'amostra NDVI' : 'amostras NDVI' }} }
+      </p>
     </div>
-
-    <div class="controles-camadas">
-      <mat-button-toggle-group
-        [value]="camadaAtiva()"
-        (change)="alterarCamada($event.value)"
-        aria-label="Propriedades do Solo"
-      >
-        <mat-button-toggle value="saude_plantas">
-          <mat-icon class="icon-emerald">eco</mat-icon> Saúde (NDVI)
-        </mat-button-toggle>
-        <mat-button-toggle value="nitrogenio">
-          Nitrogênio (N)
-        </mat-button-toggle>
-        <mat-button-toggle value="materia_organica">
-          M.O.
-        </mat-button-toggle>
-      </mat-button-toggle-group>
-    </div>
-  </div>
-
-  <!-- CANVAS DO MAPA 3D E OVERLAYS -->
-  <div class="mapa-viewport-wrapper">
-    <div #mapContainer class="mapa-canvas"></div>
-
-    <!-- BADGES DE STATUS -->
-    <div class="mapa-overlay-info">
-      <span class="badge-info">
-        <mat-icon>layers</mat-icon> Pontos Renderizados: <strong>{{ pontosRenderizados() }}</strong>
-      </span>
-      <span class="badge-info">
-        Camada: <strong>{{ camadaAtiva() }}</strong>
-      </span>
-    </div>
-
-    <!-- LEGENDA DINÂMICA FLUTUANTE -->
-    <div class="legenda-mapa-box">
-      <span class="legenda-item">
-        <span class="cor-indicador bg-alto"></span> Alto
-      </span>
-      <span class="legenda-item">
-        <span class="cor-indicador bg-medio"></span> Médio
-      </span>
-      <span class="legenda-item">
-        <span class="cor-indicador bg-baixo"></span> Baixo
-      </span>
-    </div>
-
-    <!-- BOTÃO FLUTUANTE PARA RESET DA CÂMERA 3D -->
-    <button
-      mat-mini-fab
-      color="primary"
-      class="btn-reset-3d"
-      (click)="resetarVisao3D()"
-      title="Resetar Câmera 3D"
-    >
-      <mat-icon>3d_rotation</mat-icon>
-    </button>
-
-    @if (carregandoGrid()) {
-      <div class="loading-overlay">
-        <mat-spinner diameter="36"></mat-spinner>
-        <span>Renderizando malha 3D em EPSG:4326...</span>
+    @if (temEnquadramento()) {
+      <div class="mapa-acoes">
+        <button type="button" (click)="enquadrarGleba()">Enquadrar gleba</button>
+        <button type="button" (click)="alternarPerspectiva()">{{ vista3d() ? 'Voltar à vista plana' : 'Inclinar mapa' }}</button>
       </div>
     }
+  </header>
+  <div class="mapa-viewport">
+    <div #mapContainer class="mapa-canvas" aria-label="Mapa da gleba e amostras de NDVI"></div>
+    @if (carregando() || mensagem()) {
+      <p class="mapa-aviso" role="status">{{ carregando() ? 'Carregando captura da safra…' : mensagem() }}</p>
+    }
   </div>
+  @if (temEnquadramento()) {
+    <div class="mapa-legenda" aria-label="Legenda do mapa">
+      <span><i class="limite"></i> Limite da gleba</span>
+      @if (total()) {
+        <span><i class="ndvi-baixo"></i> NDVI &lt; 0,30</span>
+        <span><i class="ndvi-medio"></i> 0,30 a &lt; 0,60</span>
+        <span><i class="ndvi-alto"></i> NDVI ≥ 0,60</span>
+      }
+    </div>
+    @if (total()) { <p class="mapa-nota">Selecione um ponto para ver o NDVI da amostra.</p> }
+  }
 </div>

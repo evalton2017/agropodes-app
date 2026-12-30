@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/components/acesso-negado/acesso-negado.component.scss", "src/app/components/acesso-negado/acesso-negado.component.scss"],
+  "sourcesContent": ["/* acesso-negado.css */\r\n.unauthorized-container {\r\n  height: 100vh;\r\n  display: flex;\r\n  flex-direction: column;\r\n  justify-content: center;\r\n  align-items: center;\r\n  background-color: #f8f9fa;\r\n  font-family: sans-serif;\r\n}\r\n", "/* acesso-negado.css */\n.unauthorized-container {\n  height: 100vh;\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  align-items: center;\n  background-color: #f8f9fa;\n  font-family: sans-serif;\n}\n/*# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VSb290IjoiIiwic291cmNlcyI6WyJmaWxlOi8vL0Q6L1BST0pFVE9TX1BFU1NPQUlTL0FHUk9QUk9ERVMvYWdyb3Byb2Rlcy9zcmMvYXBwL2NvbXBvbmVudHMvYWNlc3NvLW5lZ2Fkby9hY2Vzc28tbmVnYWRvLmNvbXBvbmVudC5zY3NzIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBO0FBQ0E7RUFDRTtFQUNBO0VBQ0E7RUFDQTtFQUNBO0VBQ0E7RUFDQSIsInNvdXJjZXNDb250ZW50IjpbIi8qIGFjZXNzby1uZWdhZG8uY3NzICovXHJcbi51bmF1dGhvcml6ZWQtY29udGFpbmVyIHtcclxuICBoZWlnaHQ6IDEwMHZoO1xyXG4gIGRpc3BsYXk6IGZsZXg7XHJcbiAgZmxleC1kaXJlY3Rpb246IGNvbHVtbjtcclxuICBqdXN0aWZ5LWNvbnRlbnQ6IGNlbnRlcjtcclxuICBhbGlnbi1pdGVtczogY2VudGVyO1xyXG4gIGJhY2tncm91bmQtY29sb3I6ICNmOGY5ZmE7XHJcbiAgZm9udC1mYW1pbHk6IHNhbnMtc2VyaWY7XHJcbn1cclxuIl19 */"],
+  "mappings": ";AACA,CAAA;AACE,UAAA;AACA,WAAA;AACA,kBAAA;AACA,mBAAA;AACA,eAAA;AACA,oBAAA;AACA,eAAA;ACCF;",
+  "names": []
+}

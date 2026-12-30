@@ -1,11 +1,12 @@
 <div class="usuarios-container">
   <div class="header-action-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-    <h2>Gestão de Usuários da Empresa</h2>
+    <h2>Gestão de Usuários</h2>
     <button mat-flat-button color="primary" (click)="abrirNovoCadastro()">
-      <mat-icon>person_add</mat-icon> Novo Produtor
+      <mat-icon>person_add</mat-icon> Novo Usuário
     </button>
   </div>
 
+  @if (erroLista()) { <p role="alert">{{ erroLista() }}</p> }
   <div class="table-card">
     <table mat-table [dataSource]="dataSource()" class="mat-elevation-z8">
 
@@ -35,7 +36,7 @@
       </ng-container>
 
       <ng-container matColumnDef="perfil">
-        <th mat-header-cell *matHeaderCellDef> Contrato </th>
+        <th mat-header-cell *matHeaderCellDef> Perfil </th>
         <td mat-cell *matCellDef="let element"> {{element.perfil?.nome || 'Sem Contrato'}} </td>
       </ng-container>
 
@@ -74,7 +75,7 @@
     <div class="drawer-backdrop" (click)="fecharActionbar()"></div>
     <div class="action-bar drawer-open">
       <div class="drawer-header">
-        <h3>{{ modoEdicao() ? 'Editar Usuário' : 'Cadastrar Novo Produtor' }}</h3>
+        <h3>{{ modoEdicao() ? 'Editar Usuário' : 'Cadastrar Novo Usuário' }}</h3>
         <button mat-icon-button (click)="fecharActionbar()">
           <mat-icon>close</mat-icon>
         </button>
@@ -83,7 +84,7 @@
       <div class="drawer-body" *ngIf="usuarioSelecionado() as u">
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Nome</mat-label>
-          <input matInput [(ngModel)]="u.nome" [readonly]="modoEdicao()" placeholder="Nome completo ou primeiro nome">
+          <input matInput [(ngModel)]="u.nome" placeholder="Nome completo ou primeiro nome">
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width" *ngIf="!modoEdicao()">
@@ -98,7 +99,7 @@
 
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>E-mail</mat-label>
-          <input matInput [(ngModel)]="u.email" [readonly]="modoEdicao()">
+          <input matInput type="email" [(ngModel)]="u.email">
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
@@ -116,8 +117,22 @@
           <input matInput type="password" [(ngModel)]="u.password">
         </mat-form-field>
 
-        <!-- CNPJ da Empresa com Máscara Fixa (Editável) -->
-        <mat-form-field appearance="outline" class="full-width">
+        <mat-form-field appearance="outline" class="full-width" *ngIf="modoEdicao()">
+          <mat-label>Empresa</mat-label>
+          <mat-select [(ngModel)]="u.empresaId">
+            <mat-option [value]="null">Sem empresa</mat-option>
+            @for (empresa of listaEmpresas(); track empresa.id) { <mat-option [value]="empresa.id">{{ empresa.razaoSocial }}</mat-option> }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="full-width" *ngIf="modoEdicao()">
+          <mat-label>DDD do telefone principal</mat-label>
+          <input matInput [(ngModel)]="u.telefoneDdd" maxlength="2">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="full-width" *ngIf="modoEdicao()">
+          <mat-label>Telefone principal</mat-label>
+          <input matInput [(ngModel)]="u.telefoneNumero" maxlength="9">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="full-width" *ngIf="!modoEdicao()">
           <mat-label>CNPJ da Empresa</mat-label>
           <input matInput
                  [value]="u.cnpjEmpresa || ''"
@@ -128,11 +143,14 @@
 
         <!-- Seleção de Contrato (Apenas perfis do tipo Produtor) -->
         <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Contrato (Perfil)</mat-label>
+          <mat-label>Perfil</mat-label>
           <mat-select [(ngModel)]="u.perfilId">
-            <mat-option [value]="null">Nenhum</mat-option>
-            @for (perfil of listaPerfis(); track perfil.id) {
-              <mat-option [value]="perfil.id">{{ perfil.nome }}</mat-option>
+            @if (!modoEdicao()) { <mat-option [value]="null">Nenhum</mat-option> }
+            @if (listaPerfis().length === 0) { <mat-option disabled>Nenhum perfil disponível</mat-option> }
+            @for (perfil of perfisPermitidos(); track perfil.id) {
+              @if (true) {
+                <mat-option [value]="perfil.id">{{ perfil.nome }}</mat-option>
+              }
             }
           </mat-select>
         </mat-form-field>
@@ -147,8 +165,8 @@
 
       <div class="drawer-footer">
         <button mat-stroked-button (click)="fecharActionbar()">Cancelar</button>
-        <button mat-flat-button color="primary" (click)="salvar()">
-          {{ modoEdicao() ? 'Salvar Alterações' : 'Criar Produtor' }}
+        <button mat-flat-button color="primary" (click)="salvar()" [disabled]="salvando()">
+          {{ modoEdicao() ? 'Salvar Alterações' : 'Criar Usuário' }}
         </button>
       </div>
     </div>

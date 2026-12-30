@@ -40,7 +40,6 @@ export const MENU_ITEMS: MenuItem[] = [
     icon: 'persons',
     roles: ['USER_PRODUTOR', 'USER_ANALISTA'],
     children: [
-      { route: '/contestacao-produtor', label: 'Gleba', icon: 'eco', roles: ['USER_PRODUTOR'] },
       { route: '/contestacao-propriedade', label: 'Propriedade', icon: 'eco', roles: ['USER_PRODUTOR'] },
       { route: '/acompanhamento-contestacao', label: 'Acompanhamento', icon: 'trending_up', roles: ['USER_PRODUTOR'] },
       { route: '/contestacao-analista', label: 'Contestações', icon: 'eco', roles: ['USER_ANALISTA'] },
@@ -131,7 +130,7 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     label: 'Operações',
     icon: 'admin_panel_settings',
-    roles: ['USER_ANALISTA', 'USER_ADMIN'],
+    roles: ['USER_ADMIN'],
     route: '/operacoes'
   }
 ];

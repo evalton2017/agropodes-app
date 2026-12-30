@@ -20,20 +20,20 @@
       font-size: 2.25rem;
       width: 2.25rem;
       height: 2.25rem;
-      color: #15803d;
+      color: #a3e635;
     }
 
     h2 {
       margin: 0;
       font-size: 1.25rem;
       font-weight: 700;
-      color: #0f172a;
+      color: #f8fafc;
     }
 
     p {
       margin: 0;
       font-size: 0.875rem;
-      color: #64748b;
+      color: #cbd5e1;
     }
   }
 }
@@ -134,5 +134,29 @@
       height: 3rem;
       margin-bottom: 0.5rem;
     }
+  }
+}
+
+.dashboard-table button.acao-detalhes {
+  --mdc-text-button-label-text-color: #ffffff;
+  --mat-text-button-state-layer-color: #ffffff;
+  background-color: #15803d;
+  color: #ffffff;
+  border-radius: 20px;
+  padding-inline: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &:hover {
+    background-color: #166534;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #65a30d;
+    outline-offset: 2px;
+  }
+
+  mat-icon {
+    color: inherit;
   }
 }

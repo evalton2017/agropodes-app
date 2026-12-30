@@ -50,6 +50,7 @@ export class DashboardProdutorDetalhesComponent implements OnChanges {
   private readonly pessoaService = inject(PessoaService);
   private readonly destroyRef = inject(DestroyRef);
 
+  @Input() gleba?: GlebaGeometriaResponse;
   @Input() idGleba?: number;
   @Input() safra?: string;
 

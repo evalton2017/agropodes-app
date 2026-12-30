@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Check SSO</title>
+</head>
+<body>
+<script>
+  // Envia o link completo de volta para a aplicação Angular pai
+  parent.postMessage(window.location.href, window.location.origin);
+</script>
+</body>
+</html>

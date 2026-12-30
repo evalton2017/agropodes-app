@@ -1,0 +1,51 @@
+@if (autorizado()) {
+  <section class="historico" aria-labelledby="titulo-historico">
+    <div class="cabecalho">
+      <div>
+        <h3 id="titulo-historico">Análise histórica da gleba</h3>
+        <p>Consulte as evidências disponíveis para os 60 meses anteriores à solicitação.</p>
+      </div>
+      <button type="button" class="acao" (click)="solicitar()" [disabled]="enviando() || andamento()">
+        {{ enviando() ? 'Solicitando...' : 'Solicitar análise histórica' }}
+      </button>
+    </div>
+    <p class="aviso">A solicitação envia a geometria da gleba e o período ao provedor de imagens. Resultados exigem revisão técnica.</p>
+    @if (mensagem()) { <p role="status">{{ mensagem() }}</p> }
+    @if (erro()) { <p class="erro" role="alert">{{ erro() }}</p> }
+    @if (!solicitacoes().length) {
+      <p>Nenhuma análise histórica foi solicitada para esta gleba.</p>
+    }
+    @for (analise of solicitacoes(); track analise.id; let primeiro = $first) {
+      <details [open]="primeiro">
+        <summary>Solicitação {{ analise.id }} · {{ analise.periodo_inicio | date:'dd/MM/yyyy':'UTC' }}
+          a {{ analise.data_referencia | date:'dd/MM/yyyy':'UTC' }} ·
+          {{ analise.finalizados }}/{{ analise.total_periodos }} períodos finalizados</summary>
+        <div class="acoes-relatorio">
+          <progress [value]="analise.finalizados" [max]="analise.total_periodos || 1"
+                    [attr.aria-label]="'Progresso da solicitação ' + analise.id"></progress>
+          <button type="button" (click)="exportar(analise.id)" [disabled]="exportando() !== null">
+            {{ exportando() === analise.id ? 'Exportando...' : 'Exportar relatório JSON' }}
+          </button>
+        </div>
+        <p class="nota">Períodos inconclusivos e com erro contam como finalizados no progresso. O relatório pode estar incompleto durante a execução.</p>
+        <div class="rolagem">
+          <table>
+            <thead><tr><th>Safra</th><th>Período</th><th>Situação</th><th>Imagens coletadas</th><th>Imagens úteis</th><th>Cultura identificada</th></tr></thead>
+            <tbody>
+              @for (p of analise.periodos; track p.id) {
+                <tr>
+                  <td>{{ p.safra }}</td>
+                  <td>{{ p.data_inicio | date:'dd/MM/yyyy':'UTC' }} a {{ p.data_fim | date:'dd/MM/yyyy':'UTC' }}</td>
+                  <td>{{ p.status }} @if (p.erro) { <small>({{ p.erro }})</small> }</td>
+                  <td>{{ p.resultado?.quantidade_imagens ?? p.resultado?.capturas_parciais ?? 0 }}</td>
+                  <td>{{ p.resultado?.quantidade_multiespectrais ?? '—' }}</td>
+                  <td>{{ p.resultado?.classificacao?.cultura ?? '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    }
+  </section>
+}

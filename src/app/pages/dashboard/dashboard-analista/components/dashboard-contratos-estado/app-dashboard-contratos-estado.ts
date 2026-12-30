@@ -49,6 +49,11 @@ export class AppDashboardContratosEstado {
     }
     const refBarras = this.canvasBarras();
 
+    if (this.chartBarInstance) {
+      this.chartBarInstance.destroy();
+      this.chartBarInstance = null;
+    }
+
     if (this.dadosEstados().length > 0 && refBarras) {
       this.renderizarGraficoBarras(refBarras.nativeElement, this.dadosEstados());
     }

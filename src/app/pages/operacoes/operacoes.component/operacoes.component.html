@@ -1,3 +1,8 @@
+@if (pessoaService.carregandoPerfil()) {
+  <p role="status">Carregando perfil…</p>
+} @else if (!pessoaService.podeOperar()) {
+  <p role="alert">Seu perfil não permite acessar Operações.</p>
+} @else {
 <div class="operacoes-wrapper">
   <h2>Painel de Operações e Manutenção</h2>
 
@@ -10,6 +15,7 @@
       <mat-icon>group</mat-icon> Usuários
     </button>
 
+    @if (pessoaService.administrador()) {
     <button
       mat-button
       [class.active]="abaAtiva() === 'empresas'"
@@ -31,6 +37,7 @@
       (click)="selecionarAba('perfis')">
       <mat-icon>security</mat-icon> Perfis e Módulos
     </button>
+    }
   </div>
 
   <!-- Renderização condicional direta e limpa -->
@@ -52,3 +59,5 @@
     }
   </div>
 </div>
+
+}

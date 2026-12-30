@@ -46,7 +46,10 @@
             <div class="metrics-grid">
               <div class="metric-box">
                 <span class="label">📈 PRODUTIVIDADE</span>
-                <span class="value">{{ d.metricas.produtividadeScHa }} sc/ha</span>
+                <span class="value">{{ d.metricas.produtividadeScHa == null ? "Indisponível" : d.metricas.produtividadeScHa + " sc/ha" }}</span>
+                @if (d.metricas.produtividadeStatus) {
+                  <small>{{ d.metricas.produtividadeStatus }}</small>
+                }
               </div>
               <div class="metric-box">
                 <span class="label">📅 PLANTIO</span>
@@ -62,19 +65,19 @@
               </div>
               <div class="metric-box">
                 <span class="label">🌱 NDVI MÉDIO</span>
-                <span class="value">{{ d.metricas.ndviMedio }}</span>
+                <span class="value">{{ d.metricas.ndviMedio == null ? "Indisponível" : d.metricas.ndviMedio + "" }}</span>
               </div>
               <div class="metric-box">
                 <span class="label">🌧️ CHUVA</span>
-                <span class="value">{{ d.metricas.chuvaAcumuladaMm }} mm</span>
+                <span class="value">{{ d.metricas.chuvaAcumuladaMm == null ? "Indisponível" : d.metricas.chuvaAcumuladaMm + " mm" }}</span>
               </div>
               <div class="metric-box">
                 <span class="label">🌡️ TEMP. MÉDIA</span>
-                <span class="value">{{ d.metricas.temperaturaMediaC }} °C</span>
+                <span class="value">{{ d.metricas.temperaturaMediaC == null ? "Indisponível" : d.metricas.temperaturaMediaC + " °C" }}</span>
               </div>
               <div class="metric-box">
                 <span class="label">▦ MATÉRIA ORGÂNICA</span>
-                <span class="value">{{ d.metricas.materiaOrganicaPct }}% MO</span>
+                <span class="value">{{ d.metricas.materiaOrganicaPct == null ? "Indisponível" : d.metricas.materiaOrganicaPct + "% MO" }}</span>
               </div>
             </div>
 

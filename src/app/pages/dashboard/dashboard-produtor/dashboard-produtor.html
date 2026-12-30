@@ -37,17 +37,19 @@
 
               <div class="vmg-card-gleba-header">
                 <span class="vmg-gleba-id">Gleba #{{ gleba.idGleba }}</span>
-                <span class="vmg-badge-status" [class.conforme]="gleba.statusVmg === 'CONFORME'">
-                  {{ gleba.statusVmg }}
-                </span>
+                <span class="safra-cartao">{{ safraCartao(gleba) || 'Safra não informada' }}</span>
               </div>
 
               <div class="vmg-card-gleba-body">
                 <p><strong>CAR:</strong> {{ gleba.codigoCar }}</p>
-                <p><strong>Cultura:</strong> {{ gleba.culturaDeclarada }}</p>
-                <p><strong>Área:</strong> {{ gleba.areaHectares }} ha</p>
-                <p><strong>Conformidade:</strong> {{ gleba.conformidadePct }}%</p>
+                <p><strong>Cultura declarada:</strong> {{ gleba.indicadores?.[safraCartao(gleba)]?.declarada || (safraCartao(gleba) === gleba.safraPadrao ? gleba.culturaDeclarada : 'Não informada') }}</p>
+                <p><strong>Área:</strong> {{ gleba.areaHectares | number:'1.2-2':'pt-BR' }} ha</p>
               </div>
+              <dl class="indicadores-gleba">
+                @for (item of indicadoresCartao(gleba); track item.nome) {
+                  <div><dt>{{ item.nome }}</dt><dd [class]="item.tom">{{ item.valor }}</dd></div>
+                }
+              </dl>
 
               <div class="vmg-card-gleba-footer">
                 <button type="button" class="vmg-btn-select">
@@ -79,6 +81,7 @@
       <div class="dashboard-content-body">
 
         <app-dashboard-produtor-detalhes
+          [gleba]="gleba"
           [idGleba]="gleba.idGleba"
           [safra]="safraSelecionada()">
         </app-dashboard-produtor-detalhes>
@@ -87,6 +90,8 @@
           @if (dadosProdutividade()) {
             <app-dashboard-produtividade [dados]="dadosProdutividade()!"></app-dashboard-produtividade>
           }
+          @if (!dadosProdutividade()) { <p>Produtividade ainda não disponível.</p> }
+          @if (!dadosClima()) { <p>Dados climáticos indisponíveis.</p> }
           @if (dadosClima()) {
             <app-dashboard-clima [dados]="dadosClima()!"></app-dashboard-clima>
           }

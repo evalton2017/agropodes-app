@@ -179,7 +179,7 @@
 
         .metric-sub {
           font-size: 0.725rem;
-          color: #94a3b8;
+          color: #475569;
           margin-top: 0.15rem;
         }
       }
@@ -375,6 +375,98 @@
           margin-top: 0.25rem;
         }
       }
+    }
+  }
+}
+
+.caderno-detalhado-wrapper {
+  .card-metric,
+  .secao-componente {
+    color: #1e293b;
+    line-height: 1.5;
+  }
+
+  .card-metric .metric-info {
+    gap: 5px;
+
+    .metric-label {
+      color: #334155;
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+
+    .metric-date,
+    .metric-sub {
+      color: #334155;
+      font-size: 0.9375rem;
+      line-height: 1.45;
+    }
+
+    .metric-date strong {
+      color: #0f172a;
+      font-weight: 650;
+    }
+  }
+
+  .relatorio-clima-card .clima-texto {
+    margin: 0.5rem 0 0;
+    color: #334155;
+    font-size: 1rem;
+    line-height: 1.55;
+
+    &.clima-totais {
+      color: #0f172a;
+      font-weight: 650;
+    }
+  }
+
+  .rastreabilidade-card .rastreabilidade-titulo {
+    color: #0f172a;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  details dl {
+    display: grid;
+    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    margin: 1rem 0;
+  }
+
+  .rastreabilidade-card dt {
+    color: #0f172a;
+    font-weight: 600;
+    text-transform: capitalize;
+  }
+
+  details dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .rastreabilidade-card dd,
+  .rastreabilidade-card code,
+  .rastreabilidade-card pre,
+  .rastreabilidade-card li {
+    color: #334155;
+  }
+
+  details pre {
+    overflow: auto;
+    padding: 0.75rem;
+    background: #f1f5f9;
+    border-radius: 0.5rem;
+  }
+
+  @media (max-width: 520px) {
+    details dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    details dd {
+      margin-bottom: 0.5rem;
     }
   }
 }

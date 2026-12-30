@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/shared/service/loading.service.ts"],
+  "sourcesContent": ["import { Injectable, signal } from '@angular/core';\r\n\r\n@Injectable({\r\n  providedIn: 'root'\r\n})\r\nexport class LoadingService {\r\n  // Signal privado para controlar o estado\r\n  private loadingSignal = signal<boolean>(false);\r\n\r\n  // Exposição pública do sinal apenas para leitura\r\n  readonly isLoading = this.loadingSignal.asReadonly();\r\n\r\n  show(): void {\r\n    this.loadingSignal.set(true);\r\n  }\r\n\r\n  hide(): void {\r\n    this.loadingSignal.set(false);\r\n  }\r\n}\r\n"],
+  "mappings": ";;;;;;;;;AAKM,IAAO,iBAAP,MAAO,gBAAc;;EAEjB,gBAAgB,OAAgB,OAAK,GAAA,YAAA,CAAA,EAAA,WAAA,gBAAA,CAAA,IAAA,CAAA,CAAA;;EAGpC,YAAY,KAAK,cAAc,WAAU;EAElD,OAAI;AACF,SAAK,cAAc,IAAI,IAAI;EAC7B;EAEA,OAAI;AACF,SAAK,cAAc,IAAI,KAAK;EAC9B;;qCAbW,iBAAc;EAAA;4EAAd,iBAAc,SAAd,gBAAc,WAAA,YAFb,OAAM,CAAA;;;sEAEP,gBAAc,CAAA;UAH1B;WAAW;MACV,YAAY;KACb;;;",
+  "names": []
+}

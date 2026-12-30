@@ -190,6 +190,41 @@ export class AtestadoDetalhadoComponent implements OnChanges, AfterViewInit, OnD
     }
   }
 
+  public mensagemEmissao(status?: string | null): string {
+    switch (status) {
+      case 'PENDENTE_ZARC':
+        return 'A emissão aguarda a validação do ZARC para esta safra.';
+      case 'ZARC_NAO_CONFORME':
+        return 'O resultado do ZARC precisa ser revisado antes da emissão.';
+      case 'REVISAO_NECESSARIA':
+        return 'A emissão aguarda a revisão das evidências da safra.';
+      case 'ELEGIVEL':
+        return 'A safra consta como elegível e aguarda a emissão.';
+      case 'EMITIDO':
+        return 'A fila indica emissão, mas não foi localizado um documento vinculado a esta análise.';
+      case 'AGUARDANDO_PROCESSAMENTO':
+        return 'A emissão aguarda a conclusão do processamento da safra.';
+      case 'ERRO_PROCESSAMENTO':
+        return 'O processamento da safra precisa ser concluído com sucesso para avaliar a emissão.';
+      default:
+        return 'Aguardando a avaliação de elegibilidade desta safra.';
+    }
+  }
+
+  public rotuloStatus(status?: string | null): string {
+    const rotulos: Record<string, string> = {
+      REVISAO_MANUAL: 'Revisão manual',
+      DADOS_INSUFICIENTES: 'Dados insuficientes',
+      PENDENTE_CENARIO: 'Cenário pendente',
+      SEM_COBERTURA_ZARC: 'Sem cobertura ZARC',
+      FORA_JANELA: 'Fora da janela',
+      INCOMPATIVEL: 'Divergente',
+      COMPATIVEL: 'Compatível'
+    };
+    if (!status) return 'Pendente';
+    return rotulos[status] ?? status.charAt(0) + status.slice(1).toLowerCase().replaceAll('_', ' ');
+  }
+
   public copiarTexto(texto: string): void {
     if (isPlatformBrowser(this.platformId)) {
       navigator.clipboard.writeText(texto);

@@ -16,14 +16,16 @@ export interface CardHeaderGleba {
 }
 
 export interface ResumoMetricasAgricolas {
-  produtividadeScHa: number;
+  produtividadeScHa: number | null;
+  produtividadeStatus?: string | null;
+  produtividadeDataCalculo?: string | null;
   dataPlantio: string;
   dataColheita: string;
   zarcStatus: string;
-  ndviMedio: number;
-  chuvaAcumuladaMm: number;
-  temperaturaMediaC: number;
-  materiaOrganicaPct: number;
+  ndviMedio: number | null;
+  chuvaAcumuladaMm: number | null;
+  temperaturaMediaC: number | null;
+  materiaOrganicaPct: number | null;
   conformidadeSocioambiental: string;
 }
 

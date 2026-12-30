@@ -1,5 +1,8 @@
+import { HttpClient } from '@angular/common/http';
+ import { environment } from '../../../../../../../environments/environment';
 import { Component, ElementRef, inject, OnInit, signal, ViewChild, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { HistoricoAgricolaComponent } from './historico-agricola.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -8,6 +11,10 @@ import { finalize } from 'rxjs/operators';
 import { DashboardAnalistaService } from '../../../../../dashboard/service/dashboard-analista.service';
 
 export interface GlebaDetalheDTO {
+  finalidade?: string;
+  safra?: string;
+  pode_emitir: boolean;
+  motivo_emissao?: string;
   id_gleba: number;
   codigo_gleba: string;
   produtor: string;
@@ -41,6 +48,7 @@ export interface GlebaDetalheDTO {
   standalone: true,
   imports: [
     CommonModule,
+    HistoricoAgricolaComponent,
     MatIconModule,
     MatButtonModule,
     MatProgressSpinnerModule
@@ -53,6 +61,23 @@ export class AppGlebaDetalheComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly apiService = inject(DashboardAnalistaService);
   private readonly platformId = inject(PLATFORM_ID);
+
+  private readonly http = inject(HttpClient);
+  public reprocessando = signal(false);
+  public mensagemReprocessamento = signal('');
+
+  public reprocessar(): void {
+    const safra = this.detalhe()?.safra;
+    if (!safra || this.reprocessando()) return;
+    this.reprocessando.set(true);
+    this.mensagemReprocessamento.set('');
+    this.http.post<any>(` ${environment.urlProc}/historico-agricola/glebas/${this.idGleba}/reprocessar-monitoramento?safra=${encodeURIComponent(safra)}`.trim(), {})
+      .pipe(finalize(() => this.reprocessando.set(false)))
+      .subscribe({
+        next: () => this.mensagemReprocessamento.set('Reprocessamento solicitado. Acompanhe a fila.'),
+        error: e => this.mensagemReprocessamento.set(e.error?.detail || 'Não foi possível solicitar o reprocessamento.')
+      });
+  }
 
   public detalhe = signal<GlebaDetalheDTO | null>(null);
   public carregando = signal<boolean>(true);
@@ -130,6 +155,7 @@ export class AppGlebaDetalheComponent implements OnInit {
   }
 
   public emitirAtestado(): void {
+    if (!this.detalhe()?.pode_emitir || this.carregando()) return;
     if (!confirm('Confirma a emissão do Atestado de Conformidade e registro da hash no Ledger?')) return;
     this.carregando.set(true);
     this.apiService.emitirAtestadoConformidade(this.idGleba)

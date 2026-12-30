@@ -138,7 +138,7 @@
               font-family: var(--font-mono, 'JetBrains Mono', monospace);
 
               strong {
-                color: rgba(255, 255, 255, 0.4);
+                color: #c5d9d1;
                 font-weight: 500;
               }
             }
@@ -315,3 +315,25 @@
 }
 
 
+
+.safra-cartao { color: #d3e7db; font-size: .875rem; }
+.vmg-card-gleba-body { overflow-wrap: anywhere; }
+.indicadores-gleba {
+  margin: 0;
+  font-size: .85rem;
+  line-height: 1.4;
+  > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .3rem .6rem;
+    padding: .55rem 0;
+    border-top: 1px solid #ffffff20;
+  }
+  dt { color: #deeae4; }
+  dd { margin: 0 0 0 auto; padding: .15rem .5rem; border-radius: .4rem; font-weight: 600; }
+  .positivo { background: #124831; color: #9df4bf; }
+  .alerta { background: #50252a; color: #ffbaba; }
+  .aguardando { background: #49391a; color: #ffe097; }
+}

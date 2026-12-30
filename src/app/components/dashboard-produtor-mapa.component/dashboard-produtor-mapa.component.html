@@ -8,4 +8,5 @@
 <!-- Div mestre onde a biblioteca do Leaflet injetará o mapa físico -->
 <div class="vmg-map-viewport-wrapper">
   <div id="vmg-leaflet-map" class="leaflet-map-canvas"></div>
+  @if (!glebaCadastro?.geometria) { <p>Geometria da gleba indisponível.</p> }
 </div>

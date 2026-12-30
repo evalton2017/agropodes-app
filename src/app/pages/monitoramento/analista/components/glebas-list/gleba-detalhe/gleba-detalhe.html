@@ -13,8 +13,9 @@
     </button>
     @if (detalhe()) {
       <div class="actions">
-        <button mat-stroked-button color="warn" (click)="emitirAtestado()">Glosar Gleba</button>
-        <button mat-flat-button color="primary" (click)="emitirAtestado()">
+        @if (detalhe()?.safra; as safra) { <strong>{{ detalhe()?.finalidade }} · {{ safra }}</strong> }
+        @if (detalhe()?.motivo_emissao; as motivo) { <span role="status">{{ motivo }}</span> }
+        <button mat-flat-button color="primary" [disabled]="!detalhe()?.pode_emitir || carregando()" (click)="emitirAtestado()">
           <mat-icon>verified</mat-icon>
           Emitir Atestado no Ledger
         </button>
@@ -50,6 +51,12 @@
         </div>
       </div>
     </div>
+
+    <button mat-stroked-button (click)="reprocessar()" [disabled]="reprocessando() || !g.safra">
+      <mat-icon>refresh</mat-icon> Reprocessar monitoramento
+    </button>
+    <p role="status">{{ mensagemReprocessamento() }}</p>
+    <app-historico-agricola [glebaId]="idGleba"></app-historico-agricola>
 
     <!-- PAINEL DIVIDIDO: GIS E REGULATÓRIO -->
     <div class="grid-layout">

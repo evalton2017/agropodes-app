@@ -2,207 +2,106 @@
   @if (carregandoCaderno()) {
     <div class="loading-state-full">
       <mat-spinner diameter="40"></mat-spinner>
-      <span>Carregando dados consolidados da Safra {{ safra }}...</span>
+      <span>Carregando Caderno de Campo...</span>
     </div>
-  } @else {
-    <!-- 1. CABEÇALHO -->
+  } @else if (cadernoDados(); as dados) {
     <header class="header-caderno">
       <div class="titulo-bloco">
-        <h2>
-          @if (focoAbaInicial === 'CLIMA') {
-            Diagnóstico Climático e Sensoriamento Remoto
-          } @else {
-            Caderno de Campo de Safra
-          }
-        </h2>
-        <p>Acompanhamento de sensoriamento remoto e parâmetros climáticos (Portaria MAPA 3.7 & 3.8)</p>
-      </div>
-
-      <div class="badges-status">
-        <!-- Exibe dinamicamente a safra informada via Input ou vinda do payload -->
-        <span class="badge-safra">Safra: {{ safra || obterCadernoAtual()?.safra_ano || 'N/I' }}</span>
-        <span class="badge-homologado">
-          <mat-icon>verified</mat-icon> AUDITADO VMG
-        </span>
+        <h2>{{ focoAbaInicial === 'CLIMA' ? 'Diagnóstico climático da safra' : 'Caderno de Campo da Safra' }}</h2>
+        <p>Gleba {{ dados.id_gleba }} · Safra {{ dados.safra_ano }}</p>
       </div>
     </header>
 
-    <!-- 2. CARDS DE MÉTRICAS -->
     <section class="cards-resumo-grid">
       <div class="card-metric">
-        <div class="metric-icon-wrapper icon-emerald">
-          <mat-icon>eco</mat-icon>
-        </div>
         <div class="metric-info">
-          <span class="metric-label">Cultura IA</span>
+          <span class="metric-label">Cultura declarada</span>
+          <span class="metric-valor">{{ dados.analise_vegetativa_ia.cultura_declarada || 'Não informada' }}</span>
+          <span class="metric-sub">Identificada pela IA · {{ dados.analise_vegetativa_ia.cultura_identificada || 'Indisponível' }}</span>
+          @if (dados.analise_vegetativa_ia.percentual_confianca != null) {
+            <span class="metric-sub">Confiança · {{ dados.analise_vegetativa_ia.percentual_confianca | number:'1.0-1' }}%</span>
+          }
+          <span class="metric-sub">{{ statusLegivel(dados.analise_vegetativa_ia.status_classificacao) }}</span>
+        </div>
+      </div>
+
+      <div class="card-metric">
+        <div class="metric-info">
+          <span class="metric-label">Plantio e colheita estimados</span>
+          <span class="metric-date"><strong>Plantio</strong> · {{ (dados.analise_vegetativa_ia.data_estimada_plantio | date:'dd/MM/yyyy':'UTC') ?? 'Não informado' }}</span>
+          <span class="metric-date"><strong>Colheita</strong> · {{ (dados.analise_vegetativa_ia.data_estimada_colheita | date:'dd/MM/yyyy':'UTC') ?? 'Não informada' }}</span>
+          <span class="metric-sub">ZARC · {{ statusLegivel(dados.zarc.status) }}</span>
+          @if (dados.zarc.motivo) { <span class="metric-sub">{{ dados.zarc.motivo }}</span> }
+        </div>
+      </div>
+
+      <div class="card-metric">
+        <div class="metric-info">
+          <span class="metric-label">Produtividade estimada</span>
           <span class="metric-valor">
-            {{ obterCadernoAtual()?.analise_vegetativa_ia?.cultura_identificada || 'N/I' }}
+            @if (dados.validacao_comercial.produtividade_estimada_sc_ha != null) {
+              {{ dados.validacao_comercial.produtividade_estimada_sc_ha | number:'1.2-2' }} sc/ha
+            } @else { Indisponível }
           </span>
-          <span class="metric-sub">
-            Confiança: {{ ((obterCadernoAtual()?.analise_vegetativa_ia?.assertividade_score || 0.88) * 100).toFixed(0) }}%
-          </span>
+          <span class="metric-sub">{{ statusLegivel(dados.validacao_comercial.status_compatibilidade) }}</span>
+          @if (dados.validacao_comercial.produtividade_declarada_sc_ha != null) {
+            <span class="metric-sub">Declarada · {{ dados.validacao_comercial.produtividade_declarada_sc_ha | number:'1.2-2' }} sc/ha</span>
+          }
         </div>
       </div>
 
       <div class="card-metric">
-        <div class="metric-icon-wrapper icon-amber">
-          <mat-icon>wb_sunny</mat-icon>
-        </div>
         <div class="metric-info">
-          <span class="metric-label">Dias sem Chuva</span>
-          <span class="metric-valor">{{ obterDiasSemChuva() }} dias</span>
-          <span class="metric-sub">Estresse Hídrico</span>
-        </div>
-      </div>
-
-      <div class="card-metric">
-        <div class="metric-icon-wrapper icon-blue">
-          <mat-icon>water_drop</mat-icon>
-        </div>
-        <div class="metric-info">
-          <span class="metric-label">Chuvas Excessivas</span>
-          <span class="metric-valor">{{ obterDiasChuvasExcessivas() }} dias</span>
-          <span class="metric-sub">> 45mm/dia</span>
-        </div>
-      </div>
-
-      <div class="card-metric">
-        <div class="metric-icon-wrapper icon-purple">
-          <mat-icon>analytics</mat-icon>
-        </div>
-        <div class="metric-info">
-          <span class="metric-label">Produtividade Estimada</span>
-          <span class="metric-valor">
-            {{ obterCadernoAtual()?.validacao_comercial?.produtividade_estimada_sc_ha || 0 }} sc/ha
-          </span>
-          <span class="metric-sub">
-            Total: {{ obterCadernoAtual()?.validacao_comercial?.volume_total_estimado_sacas || 0 }} sacas
-          </span>
+          <span class="metric-label">Conformidade ambiental</span>
+          <span class="metric-valor">{{ statusLegivel(dados.rastreabilidade.laudo.status_ambiental) }}</span>
+          <span class="metric-sub">Atestado · {{ statusLegivel(dados.zarc.elegibilidade_atestado) }}</span>
         </div>
       </div>
     </section>
 
-    <!-- 3. MAPA GRID 3D -->
     <section class="secao-componente mapa-container-card">
-      <app-mapa-grid-3d [idContrato]="glebaId"></app-mapa-grid-3d>
+      <app-mapa-grid-3d [idContrato]="dados.id_gleba" [safra]="dados.safra_ano"></app-mapa-grid-3d>
     </section>
 
-    <!-- 4. RELATÓRIO METEOROLÓGICO EXPANDIDO (INMET 60 MESES) -->
     <section class="secao-componente relatorio-clima-card">
-      <div class="card-header-sub">
-        <mat-icon>cloud_queue</mat-icon>
-        <h3>Diagnóstico Meteorológico e Interpolação INMET (60 Meses)</h3>
-      </div>
-
-      @if (carregandoClima()) {
-        <div class="loading-state-sub">
-          <mat-spinner diameter="28"></mat-spinner>
-          <span>Triangulando estações do INMET via RBF/IDW para a gleba {{ glebaId }}...</span>
-        </div>
-      } @else if (dadosClima()) {
-        <div class="clima-conteudo">
-          <!-- BARRA DE METADADOS DA INTERPOLAÇÃO -->
-          <div class="info-interpolacao">
-            <div class="item-info">
-              <span class="label">Período Analisado:</span>
-              <span class="valor">
-                {{ dadosClima()?.metadados_solicitacao?.data_inicio | date:'dd/MM/yyyy' }} até {{ dadosClima()?.metadados_solicitacao?.data_fim | date:'dd/MM/yyyy' }}
-              </span>
-            </div>
-
-            <div class="item-info">
-              <span class="label">Janela:</span>
-              <span class="valor">
-                {{ dadosClima()?.metadados_solicitacao?.janela_meses || 60 }} Meses
-              </span>
-            </div>
-
-            <div class="item-info">
-              <span class="label">Algoritmo:</span>
-              <span class="badge-tech">{{ dadosClima()?.metadados_solicitacao?.metodo || 'Interpolação RBF/IDW' }}</span>
-            </div>
-          </div>
-
-          <!-- TOTAIS ACUMULADOS -->
-          @if (dadosClima()?.totais_periodo) {
-            <div class="metricas-clima-grid">
-              <div class="box-metrica">
-                <span class="sublabel">Precipitação Acumulada</span>
-                <span class="val-destaque text-blue">
-                  {{ dadosClima()?.totais_periodo?.precipitacao_acumulada_mm | number:'1.0-0':'pt-BR' }} mm
-                </span>
-              </div>
-
-              <div class="box-metrica">
-                <span class="sublabel">Temperatura Média</span>
-                <span class="val-destaque text-amber">
-                  {{ dadosClima()?.totais_periodo?.temperatura_media_c | number:'1.1-1':'pt-BR' }} °C
-                </span>
-              </div>
-
-              <div class="box-metrica">
-                <span class="sublabel">Velocidade Média do Vento</span>
-                <span class="val-destaque text-cyan">
-                  {{ dadosClima()?.totais_periodo?.velocidade_vento_media_ms | number:'1.1-1':'pt-BR' }} m/s
-                </span>
-              </div>
-
-              <div class="box-metrica">
-                <span class="sublabel">Rede de Triangulação</span>
-                <span class="val-destaque text-slate">
-                  {{ dadosClima()?.estacoes_proximas?.length || 3 }} Estações INMET
-                </span>
-              </div>
-            </div>
-          }
-
-          <!-- TABELA DE ACUMULADO ANUAL -->
-          @if ((dadosClima()?.historico_acumulado_anual?.length || 0) > 0) {
-            <div class="secao-historico-anual">
-              <h4 class="subtitulo-tabela">Evolução Histórica por Safra / Ano</h4>
-              <div class="table-responsive">
-                <table class="tabela-clima-anual">
-                  <thead>
-                  <tr>
-                    <th>Ano / Safra</th>
-                    <th class="text-right">Precipitação Total (mm)</th>
-                    <th class="text-right">Temp. Média (°C)</th>
-                    <th class="text-right">Vento Médio (m/s)</th>
-                  </tr>
-                  </thead>
-                  <tbody>
-                    @for (item of dadosClima()?.historico_acumulado_anual; track item.ano) {
-                      <tr>
-                        <td class="font-bold">{{ item.ano }}</td>
-                        <td class="text-right text-blue font-bold">{{ item.chuva_mm | number:'1.1-1':'pt-BR' }} mm</td>
-                        <td class="text-right text-amber">{{ item.temp_c | number:'1.1-1':'pt-BR' }} °C</td>
-                        <td class="text-right text-slate">{{ item.vento_ms | number:'1.1-1':'pt-BR' }} m/s</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          }
-
-          <!-- ALERTAS CLIMÁTICOS -->
-          <!-- ALERTAS CLIMÁTICOS -->
-          @if (obterAlertasUnicos().length > 0) {
-            <div class="box-alertas">
-              <div class="alerta-titulo">
-                <mat-icon>warning</mat-icon>
-                <span>Alertas de Eventos Climáticos Extremos Mapeados</span>
-              </div>
-
-              @for (alerta of obterAlertasUnicos(); track $index) {
-                <div class="alerta-item">
-                  • <strong>{{ alerta?.evento }}:</strong> {{ alerta?.descricao }}
-                </div>
-              }
-            </div>
-          }
-        </div>
+      <div class="card-header-sub"><mat-icon>cloud_queue</mat-icon><h3>Observações climáticas</h3></div>
+      @if (dados.diagnostico_climatico; as clima) {
+        <p class="clima-texto">{{ clima.fonte }} · Estação {{ clima.id_estacao }} · {{ clima.metodo }}.</p>
+        <p class="clima-texto">{{ clima.dias_observados }} de {{ clima.dias_periodo }} dias com dados de chuva entre
+          {{ clima.data_inicio | date:'dd/MM/yyyy':'UTC' }} e {{ clima.data_fim | date:'dd/MM/yyyy':'UTC' }}.
+          Os totais consideram os dias observados.</p>
+        <p class="clima-texto clima-totais">{{ clima.chuva_acumulada_mm | number:'1.1-1' }} mm acumulados ·
+          {{ clima.total_dias_sem_chuva }} dias sem chuva ·
+          {{ clima.dias_com_chuvas_excessivas }} dias com mais de 45 mm.</p>
+      } @else {
+        <p class="clima-texto">Observações climáticas indisponíveis para o período desta safra.</p>
       }
     </section>
+
+    <section class="secao-componente rastreabilidade-card">
+      <details>
+        <summary class="rastreabilidade-titulo">Evidências e rastreabilidade da safra</summary>
+        <dl>
+          @for (evidencia of dados.rastreabilidade | keyvalue; track evidencia.key) {
+            <dt>{{ evidencia.key }}</dt>
+            <dd><code>{{ $any(evidencia.value).hash || 'Indisponível' }}</code></dd>
+          }
+        </dl>
+        @if (dados.alertas_zarc?.length) {
+          <h3>Histórico de alertas ZARC</h3>
+          <ul>
+            @for (alerta of dados.alertas_zarc; track alerta.id) {
+              <li>{{ alerta.criado_em | date:'dd/MM/yyyy HH:mm' }} ·
+                {{ statusLegivel(alerta.codigo) }} · {{ statusLegivel(alerta.severidade) }} · {{ statusLegivel(alerta.acao) }}</li>
+            }
+          </ul>
+        }
+        @if (dados.validacao_comercial.metodologia; as metodologia) {
+          <details><summary class="rastreabilidade-titulo">Metodologia registrada da estimativa</summary><pre>{{ metodologia | json }}</pre></details>
+        }
+      </details>
+    </section>
+  } @else {
+    <p>Caderno de Campo indisponível para esta safra.</p>
   }
 </div>

@@ -3,13 +3,13 @@ export interface RespostaDashboardProdutor {
   produtor_nome: string;
   safra_selecionada: string;
   glebas_ativas_total: number;
-  glebas_monitoradas_pct: number;
-  conformidade_ambiental_pct: number;
-  area_conforme_ha: number;
+  glebas_monitoradas_pct: number | null;
+  conformidade_ambiental_pct: number | null;
+  area_conforme_ha: number | null;
   area_total_ha: number;
   total_municipios: number;
-  atestados_emitidos_total: number;
-  alertas_total: number;
+  atestados_emitidos_total: number | null;
+  alertas_total: number | null;
   proxima_validacao_data: string;
 }
 
@@ -53,25 +53,27 @@ export interface RespostaStatusAtividades {
 export interface Criterio {
   criterio: string;
   status: string;
-  area_ha: number;
-  percentual: number;
+  area_ha: number | null;
+  percentual: number | null;
 }
 
 export interface RespostaConformidadeAmbientalDTO {
   id_gleba: number;
   criterios: Criterio[];
-  conformidade_geral_pct: number;
+  conformidade_geral_pct: number | null;
 }
 
 export interface ClimaResumoResponse {
-  chuva_acumulada_mm: number;
-  chuva_variacao_vs_media: number;
-  temperatura_media_celsius: number;
-  temperatura_variacao_vs_media: number;
-  dias_sem_chuva: number;
-  dias_sem_chuva_variacao_vs_media: number;
-  velocidade_vento_km_h: number;
-  velocidade_vento_status: string;
+  data_inicio?: string | null;
+  data_fim?: string | null;
+  chuva_acumulada_mm: number | null;
+  chuva_variacao_vs_media: number | null;
+  temperatura_media_celsius: number | null;
+  temperatura_variacao_vs_media: number | null;
+  dias_sem_chuva: number | null;
+  dias_sem_chuva_variacao_vs_media: number | null;
+  velocidade_vento_km_h: number | null;
+  velocidade_vento_status: string | null;
 }
 
 export interface SerieProdutividadeMensal {
@@ -80,6 +82,7 @@ export interface SerieProdutividadeMensal {
 }
 
 export interface ProdutividadeEstimadaResponse {
+  estimativas_em_revisao?: number;
   safra: string;
   media_geral_sc_ha: number;
   volume_total_sacas: number;
@@ -97,6 +100,15 @@ export interface RasterPeriodoResponse {
 }
 
 export interface GlebaItem {
+  safraPadrao?: string | null;
+  indicadores?: Record<string, {
+    ambiental?: string | null;
+    declarada?: string | null;
+    cultura?: string | null;
+    zarc?: string | null;
+    produtividade?: string | null;
+    atestado?: string | null;
+  }>;
   idGleba: number;
   idProdutor: number;
   codigoCar: string;

@@ -43,10 +43,10 @@ export class DashboardProdutorService {
     return this.http.get<RespostaDashboardProdutor>(`${this.baseUrl}/resumo`, { params }).pipe(
       map(dados => ({
         ...dados,
-        area_conforme_ha: Number(dados.area_conforme_ha),
+        area_conforme_ha: dados.area_conforme_ha == null ? null : Number(dados.area_conforme_ha),
         area_total_ha: Number(dados.area_total_ha),
-        glebas_monitoradas_pct: Number(dados.glebas_monitoradas_pct),
-        conformidade_ambiental_pct: Number(dados.conformidade_ambiental_pct)
+        glebas_monitoradas_pct: dados.glebas_monitoradas_pct == null ? null : Number(dados.glebas_monitoradas_pct),
+        conformidade_ambiental_pct: dados.conformidade_ambiental_pct == null ? null : Number(dados.conformidade_ambiental_pct)
       }))
     );
   }

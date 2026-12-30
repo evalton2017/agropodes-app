@@ -174,5 +174,28 @@ export class ConsultaGlebaComponent implements OnInit {
   }
 
 
+  public desativando = signal<number | null>(null);
+  public erroDesativacao = signal('');
+
+  public desativarGleba(id: number): void {
+    if (this.desativando() !== null || !window.confirm(
+      'Desativar esta gleba? Ela deixará de aparecer nas listas e seus processamentos serão pausados. O histórico será preservado.')) return;
+    this.desativando.set(id);
+    this.erroDesativacao.set('');
+    this.produtorService.desativarGleba(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.desativando.set(null);
+        const produtor=this.produtorLogado();
+        if (produtor?.id) this.carregarDadosPainel(produtor.id);
+      },
+      error: (err) => {
+        this.desativando.set(null);
+        this.erroDesativacao.set(err.status === 409
+          ? 'A gleba está sendo processada. Tente novamente após a conclusão.'
+          : 'Não foi possível desativar a gleba.');
+      }
+    });
+  }
+
   protected readonly Math = Math;
 }

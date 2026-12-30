@@ -22,18 +22,18 @@ import {authInterceptor} from './auth/auth.interceptor';
 
 registerLocaleData(localePt);
 
-const urlCondition = createInterceptorCondition<IncludeBearerTokenCondition>({
-  urlPattern: /^(http|https):\/\/.*$/i,
-  bearerPrefix: 'Bearer'
+const apiConditions = [environment.url, environment.urlProc].map(base => {
+  const escaped = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return createInterceptorCondition<IncludeBearerTokenCondition>({
+    urlPattern: new RegExp('^' + escaped + '(?:[/?#]|$)'),
+    bearerPrefix: 'Bearer'
+  });
 });
 
 export const createWithAppConfig = (isBrowser: boolean): ApplicationConfig => {
-
-  const interceptors = [loadingInterceptor, includeBearerTokenInterceptor,authInterceptor];
-
-  if (isBrowser) {
-    interceptors.push(includeBearerTokenInterceptor);
-  }
+  const interceptors = isBrowser
+    ? [loadingInterceptor, includeBearerTokenInterceptor, authInterceptor]
+    : [loadingInterceptor, authInterceptor];
 
   return {
     providers: [
@@ -52,7 +52,7 @@ export const createWithAppConfig = (isBrowser: boolean): ApplicationConfig => {
 
       {
         provide: INCLUDE_BEARER_TOKEN_INTERCEPTOR_CONFIG,
-        useValue: [urlCondition]
+        useValue: apiConditions
       },
 
       {

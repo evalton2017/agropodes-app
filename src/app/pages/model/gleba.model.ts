@@ -13,8 +13,12 @@ export interface DetalhamentoAmbiental {
 }
 
 export interface CarFeicoesAmbientaisResponse {
+  ind_status: string;
+  pode_cadastrar_gleba: boolean;
   status: string;
   cod_imovel: string;
+  municipio_ibge: number | null;
+  uf_car: string | null;
   nom_imovel: string | null;
   descricao_status: string | null;
   ultima_atualizacao: Date | null;
@@ -32,22 +36,42 @@ export interface MunicipioResponse {
 }
 
 export interface ValidarZarcSimplificadoResponse {
-  status_validacao: 'CONFORME' | 'INCONFORME';
+  status_validacao: string;
+  evidencia?: Record<string, unknown>;
   mensagem: string;
 }
 
 
 export interface JanelaSugerida {
+  inicio: string;
+  fim: string;
   decendio: number;
   periodo_sugerido: string;
   risco_pct: number;
 }
 
+export interface CenarioZarc {
+  id: string;
+  tipo_solo: string;
+  grupo_cultivar: string;
+  codigo_manejo: string;
+  regime_fonte?: string;
+  safra_informada?: boolean;
+  codigo_clima: string;
+  numero_portaria: string;
+  janelas: JanelaSugerida[];
+  acima?: JanelaSugerida[];
+  janelas_por_risco?: Record<string, JanelaSugerida[]>;
+}
+
 export interface JanelaGeralZarcResponse {
+  cenarios: CenarioZarc[];
+  status: string;
+  risco_maximo: number;
   cultura: string;
   municipio_ibge: number;
-  data_inicio_permitida: string; // Formato ISO "YYYY-MM-DD"
-  data_fim_permitida: string;    // Formato ISO "YYYY-MM-DD"
+  data_inicio_permitida: string | null; // Formato ISO "YYYY-MM-DD"
+  data_fim_permitida: string | null;    // Formato ISO "YYYY-MM-DD"
   sugestoes_janelas_plantio: JanelaSugerida[];
   mensagem_auxiliar: string;
 }
@@ -149,6 +173,7 @@ export interface CalculoAreaResponse {
 }
 
 export interface ValidarZarcRequest {
+  cenario_zarc: string | null;
   id_gleba: number;
   municipio_ibge: number;
   cultura: string;

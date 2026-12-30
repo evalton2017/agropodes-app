@@ -40,7 +40,7 @@ export class LayoutComponent implements OnInit {
   isMobile = signal<boolean>(false);
   isExpanded = signal<boolean>(false);
 
-  private readonly userRoles = signal<string[]>([]);
+  readonly nomePerfil = computed(() => this.pessoaService.produtorAtual()?.perfil?.nome || 'Usuário');
   private readonly allMenuItems: MenuItem[] = MENU_ITEMS;
 
   menuItems = computed(() => {
@@ -51,7 +51,7 @@ export class LayoutComponent implements OnInit {
       return [];
     }
 
-    const rotasPermitidas = pessoa.perfil.modulos.map((m: any) => m.chaveRota);
+    const rotasPermitidas = this.pessoaService.rotasPermitidas();
     return this.filtrarMenuPorRotas(this.allMenuItems, rotasPermitidas);
   });
 
@@ -65,6 +65,7 @@ export class LayoutComponent implements OnInit {
         return item;
       })
       .filter(item => {
+        if (item.route === '/operacoes') return this.pessoaService.podeOperar();
         const temFilhosValidos = item.children && item.children.length > 0;
         const rotaPermitida = item.route ? rotasPermitidas.includes(item.route) : false;
         const ehDashboard = item.route === '/home';
@@ -85,19 +86,7 @@ export class LayoutComponent implements OnInit {
         });
 
       this.loadUserProfile();
-      this.extractUserRoles();
       this.consultarProdutorLogado();
-    }
-  }
-
-  private extractUserRoles(): void {
-    if (this.keycloak.authenticated) {
-      const realmRoles = this.keycloak.realmAccess?.roles || [];
-      const resourceRoles = this.keycloak.resourceAccess
-        ? Object.values(this.keycloak.resourceAccess).flatMap(access => access.roles || [])
-        : [];
-
-      this.userRoles.set([...realmRoles, ...resourceRoles]);
     }
   }
 

@@ -57,7 +57,7 @@ export class AppDashboardGraficoEstados {
       .pipe(finalize(() => this.carregando.set(false)))
       .subscribe({
         next: (res) => {
-          const dadosMapeados = res?.data.map((item: any) => ({
+          const dadosMapeados = (res?.data ?? []).map((item: any) => ({
             estado: item.estado,
             quantidade: item.quantidade
           })) ?? [];
@@ -86,7 +86,7 @@ export class AppDashboardGraficoEstados {
       this.inicializarMapaLeaflet(refMapa.nativeElement);
     }
 
-    if (this.mapInstance && this.dadosEstados().length > 0) {
+    if (this.mapInstance) {
       this.atualizarCoresDoMapa(this.dadosEstados());
     }
   }

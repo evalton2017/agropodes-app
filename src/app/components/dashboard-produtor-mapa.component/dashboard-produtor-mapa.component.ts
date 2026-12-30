@@ -28,6 +28,7 @@ import { SateliteService } from '../service/satelite.service';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DashboardProdutorMapaComponent implements OnChanges, OnDestroy {
+  @Input() glebaCadastro?: GlebaGeometriaResponse;
   @Input({ required: true }) idGleba: number | undefined;
   @Input() safra: string | undefined;
 
@@ -62,10 +63,20 @@ export class DashboardProdutorMapaComponent implements OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (isPlatformBrowser(this.platformId)) {
-      if ((changes['idGleba'] || changes['safra']) && this.idGleba) {
-        this.carregarEDesenharGleba();
+      if (changes['glebaCadastro'] || changes['idGleba']) {
+        this.desenharGlebaCadastrada();
       }
     }
+  }
+
+  private desenharGlebaCadastrada(): void {
+    if (!this.map || !this.geoJsonLayer) return;
+    this.geoJsonLayer.clearLayers();
+    this.limparCamadaRaster();
+    this.metadadosRasterAtivo = undefined;
+    this.glebaAtiva = this.glebaCadastro;
+    if (this.glebaAtiva?.geometria) this.desenharPoligonoGleba(this.glebaAtiva);
+    this.atualizarHTMLLegenda();
   }
 
   private carregarEDesenharGleba(): void {
@@ -203,9 +214,7 @@ export class DashboardProdutorMapaComponent implements OnChanges, OnDestroy {
 
       this.inicializarControleLegenda();
 
-      if (this.idGleba) {
-        this.carregarEDesenharGleba();
-      }
+      this.desenharGlebaCadastrada();
     } catch (error) {
       console.error('Erro ao inicializar mapa Leaflet:', error);
     }
@@ -225,7 +234,7 @@ export class DashboardProdutorMapaComponent implements OnChanges, OnDestroy {
           codigo_car: gleba.codigoCar,
           area: gleba.areaHectares,
           cultura: gleba.culturaDeclarada,
-          status: gleba.statusVmg ? gleba.statusVmg.toUpperCase() : 'CONFORME'
+          status: gleba.statusVmg ? gleba.statusVmg.toUpperCase() : 'PENDENTE'
         }
       };
 
@@ -384,7 +393,7 @@ export class DashboardProdutorMapaComponent implements OnChanges, OnDestroy {
 
     if (statusVmg === 'NAO_CONFORME') {
       corBorda = '#dc2626';
-    } else if (statusVmg === 'ATENCAO') {
+    } else if (statusVmg === 'ATENCAO' || statusVmg === 'PENDENTE') {
       corBorda = '#ea580c';
     }
 
@@ -424,14 +433,15 @@ export class DashboardProdutorMapaComponent implements OnChanges, OnDestroy {
 
     container.innerHTML = `
       ${headerRasterHtml}
-      <div class="legend-section-title">Vigor Vegetativo (NDVI)</div>
+      ${this.rasterLayer ? `<div class="legend-section-title">Vigor Vegetativo (NDVI)</div>
       <div class="legend-item"><span class="legend-color" style="background-color: #2ca02c;"></span> Vegetação Densa (> 0.55)</div>
       <div class="legend-item"><span class="legend-color" style="background-color: #98df8a;"></span> Vegetação Rala (0.30 - 0.55)</div>
-      <div class="legend-item"><span class="legend-color" style="background-color: #ff7f0e;"></span> Solo Exposto (< 0.30)</div>
+      <div class="legend-item"><span class="legend-color" style="background-color: #ff7f0e;"></span> Solo Exposto (< 0.30)</div>` : ""}
 
       <div class="legend-section-title" style="margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 4px;">Status da Gleba</div>
       <div class="legend-item"><span class="legend-color" style="background-color: #16a34a;"></span> Conforme</div>
       <div class="legend-item"><span class="legend-color" style="background-color: #dc2626;"></span> Não Conforme</div>
+      <div class="legend-item"><span class="legend-color" style="background-color: #ea580c;"></span> Pendente ou atenção</div>
     `;
   }
 
@@ -459,8 +469,8 @@ export class DashboardProdutorMapaComponent implements OnChanges, OnDestroy {
         <p style="margin: 2px 0; color: #475569;"><strong>Área:</strong> ${Number(props.area).toFixed(2)} ha</p>
         <p style="margin: 2px 0; color: #475569; font-size: 11px; word-break: break-all;"><strong>CAR:</strong> ${props.codigo_car}</p>
         <div style="margin-top: 6px; padding: 4px; border-radius: 4px; text-align: center; font-weight: 700;
-                    background-color: ${isConforme ? '#f0fdf4' : '#fff5f5'};
-                    color: ${isConforme ? '#16a34a' : '#dc2626'};">
+                    background-color: ${isConforme ? '#f0fdf4' : props.status === 'NAO_CONFORME' ? '#fff5f5' : '#fff8e1'};
+                    color: ${isConforme ? '#16a34a' : props.status === 'NAO_CONFORME' ? '#dc2626' : '#92400e'};">
           Status: ${props.status}
         </div>
       </div>

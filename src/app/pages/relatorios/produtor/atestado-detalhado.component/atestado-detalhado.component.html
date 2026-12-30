@@ -1,22 +1,22 @@
 @if (atestado(); as dados) {
+  @let emitido = dados.cabecalho.status_atestado === 'APROVADO' && !!dados.metadados_atestado.hash_documento_blockchain;
   <div class="vmg-documento-container" id="atestado-imprimir-escopo">
 
     <!-- TOPO: TÍTULO DA TELA E AÇÕES GERAIS -->
     <div class="vmg-topo-acoes">
       <div class="vmg-topo-titulos">
-        <h1 class="vmg-main-title">Atestado do Produtor</h1>
-        <p class="vmg-main-subtitle">Documento que comprova a conformidade socioambiental e agrícola da gleba no período analisado.</p>
+        <h1 class="vmg-main-title">{{ emitido ? "Atestado do Produtor" : "Prévia do atestado" }}</h1>
+        <p class="vmg-main-subtitle">{{ emitido ? "Atestado da gleba para a safra selecionada." : "Acompanhe os resultados da safra enquanto o atestado aguarda emissão." }}</p>
       </div>
 
+      @if (emitido) {
       <div class="vmg-buttons-group vmg-no-print">
-        <button mat-stroked-button class="vmg-btn-white" (click)="gerarPdfAtestado()" [disabled]="gerandoPdf()">
+        <button mat-stroked-button class="vmg-btn-white" (click)="gerarPdfAtestado()" [disabled]="gerandoPdf() || !dados.metadados_atestado.hash_documento_blockchain">
           <mat-icon>download</mat-icon>
           {{ gerandoPdf() ? 'Processando...' : 'Download PDF' }}
         </button>
-        <button mat-flat-button class="vmg-btn-green">
-          <mat-icon>share</mat-icon> Compartilhar
-        </button>
       </div>
+      }
     </div>
 
     <!-- SEÇÃO 1: CABEÇALHO HORIZONTAL DE CARDS DE INFORMAÇÃO -->
@@ -40,9 +40,12 @@
           <mat-icon>grass</mat-icon>
         </div>
         <div class="vmg-meta-txt">
-          <span class="vmg-lbl">Cultura Principal</span>
+          <span class="vmg-lbl">Cultura declarada</span>
           <span class="vmg-val font-bold text-green" [title]="dados.cabecalho.cultura_principal">{{ dados.cabecalho.cultura_principal }}</span>
-          <span class="vmg-sub">Safra: {{ dados.cabecalho.safra }}</span>
+          <span class="vmg-sub">Safra {{ dados.cabecalho.safra }}</span>
+          @if (dados.cabecalho.cultura_identificada; as cultura) {
+            <span class="vmg-sub">Identificada pela IA · {{ cultura }}</span>
+          }
         </div>
       </div>
 
@@ -52,22 +55,22 @@
           <mat-icon>calendar_today</mat-icon>
         </div>
         <div class="vmg-meta-txt">
-          <span class="vmg-lbl">Período Analisado</span>
+          <span class="vmg-lbl">Período declarado</span>
           <span class="vmg-val font-medium">{{ periodoFormatado }}</span>
         </div>
       </div>
 
       <!-- Card Status -->
       <div class="vmg-card-meta">
-        <div class="vmg-meta-icon" [ngClass]="dados.cabecalho.status_atestado === 'REPROVADO' ? 'bg-danger text-white' : 'bg-light-green text-green'">
-          <mat-icon>{{ dados.cabecalho.status_atestado === 'REPROVADO' ? 'cancel' : 'check_circle' }}</mat-icon>
+        <div class="vmg-meta-icon" [ngClass]="emitido ? 'bg-light-green text-green' : 'text-warning'">
+          <mat-icon>{{ emitido ? 'check_circle' : 'schedule' }}</mat-icon>
         </div>
         <div class="vmg-meta-txt">
           <span class="vmg-lbl">Status do Atestado</span>
-          <span class="vmg-status-final-txt" [ngClass]="dados.cabecalho.status_atestado === 'REPROVADO' ? 'text-danger' : 'text-success'">
+          <span class="vmg-status-final-txt" [ngClass]="emitido ? 'text-success' : 'text-warning'">
             {{ dados.cabecalho.status_atestado }}
           </span>
-          <span class="vmg-sub">Emitido em {{ dados.cabecalho.data_emissao_atestado | date:'dd/MM/yyyy' }}</span>
+          <span class="vmg-sub">{{ dados.cabecalho.data_emissao_atestado ? (dados.cabecalho.data_emissao_atestado | date:'dd/MM/yyyy') : "Ainda não emitido" }}</span>
         </div>
       </div>
 
@@ -89,9 +92,9 @@
 
         <div class="vmg-item-conf">
           <span class="vmg-conf-lbl">Agrícola</span>
-          <div class="vmg-conf-status" [ngClass]="dados.conformidade.agricola_conforme ? 'text-success' : 'text-danger'">
-            <mat-icon>{{ dados.conformidade.agricola_conforme ? 'check_circle' : 'cancel' }}</mat-icon>
-            {{ dados.conformidade.agricola_conforme ? 'Conforme' : 'Divergente' }}
+          <div class="vmg-conf-status" [ngClass]="dados.conformidade.agricola_conforme ? 'text-success' : 'text-warning'">
+            <mat-icon>{{ dados.conformidade.agricola_conforme ? 'check_circle' : 'warning' }}</mat-icon>
+            {{ rotuloStatus(dados.conformidade.agricola_status) }}
           </div>
           <span class="vmg-conf-sub">Cultura e janela de plantio</span>
         </div>
@@ -109,18 +112,18 @@
           <span class="vmg-conf-lbl">ZARC</span>
           <div class="vmg-conf-status" [ngClass]="dados.conformidade.zarc_conforme ? 'text-success' : 'text-warning'">
             <mat-icon>{{ dados.conformidade.zarc_conforme ? 'check_circle' : 'warning' }}</mat-icon>
-            {{ dados.conformidade.zarc_conforme ? 'Conforme' : 'Fora da Janela' }}
+            {{ rotuloStatus(dados.conformidade.zarc_status) }}
           </div>
-          <span class="vmg-conf-sub">Risco admissível dentro do limite</span>
+          <span class="vmg-conf-sub">Validação da janela de plantio</span>
         </div>
 
         <div class="vmg-item-conf">
           <span class="vmg-conf-lbl">Produtividade</span>
-          <div class="vmg-conf-status" [ngClass]="dados.conformidade.produtividade_conforme ? 'text-success' : 'text-danger'">
-            <mat-icon>{{ dados.conformidade.produtividade_conforme ? 'check_circle' : 'cancel' }}</mat-icon>
-            {{ dados.conformidade.produtividade_conforme ? 'Conforme' : 'Divergente' }}
+          <div class="vmg-conf-status" [ngClass]="dados.conformidade.produtividade_conforme ? 'text-success' : 'text-warning'">
+            <mat-icon>{{ dados.conformidade.produtividade_conforme ? 'check_circle' : 'warning' }}</mat-icon>
+            {{ rotuloStatus(dados.produtividade.status_compatibilidade) }}
           </div>
-          <span class="vmg-conf-sub">{{ dados.conformidade.produtividade_estimada_sacas }} sc/ha estimado</span>
+          <span class="vmg-conf-sub">{{ dados.produtividade.estimado_ia_sacas_ha == null ? "Estimativa indisponível" : (dados.produtividade.estimado_ia_sacas_ha | number:"1.2-2") + " sc/ha estimados" }}</span>
         </div>
 
       </div>
@@ -184,22 +187,14 @@
 
       <!-- Linha do Tempo -->
       <div class="vmg-secao-box">
-        <div class="vmg-titulo-wrapper">
-          <h3 class="vmg-secao-titulo">Linha do Tempo da Safra Baseada no Zarc</h3>
-          <div class="vmg-tooltip-container">
-            <span class="vmg-icone-ajuda">?</span>
-            <div class="vmg-tooltip-texto">
-              <strong>O período ZARC</strong> (janela de plantio do Zoneamento Agrícola de Risco Climático) é o intervalo de tempo ideal e de menor risco climático recomendado para a semeadura e o plantio de uma cultura agrícola em cada município brasileiro.
-            </div>
-          </div>
-        </div>
+        <h3 class="vmg-secao-titulo">Datas estimadas de plantio e colheita</h3>
         <div class="vmg-timeline-horizontal">
           <div class="vmg-timeline-line"></div>
           @for (evento of dados.linha_tempo_safra; track evento.fase) {
             <div class="vmg-timeline-node">
               <div class="vmg-node-circle"></div>
               <span class="vmg-node-fase">{{ evento.fase }}</span>
-              <span class="vmg-node-data">{{ evento.data_evento | date:'dd/MM/yyyy' }}</span>
+              <span class="vmg-node-data">{{ evento.data_evento ? (evento.data_evento | date:'dd/MM/yyyy') : "Não informado" }}</span>
             </div>
           }
         </div>
@@ -208,21 +203,18 @@
       <!-- Gráfico de Produtividade -->
       <div class="vmg-secao-box text-center flex-center">
         <h3 class="vmg-secao-titulo text-left w-full">Produtividade</h3>
-        <div class="vmg-donut-chart-box">
-          <svg class="vmg-donut-svg" viewBox="0 0 36 36">
-            <path class="vmg-donut-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-            <path class="vmg-donut-fill"
-                  [attr.stroke-dasharray]="((dados.produtividade.estimado_ia_sacas_ha / (dados.produtividade.referencia_regional_sacas_ha || 100)) * 100) + ', 100'"
-                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-          </svg>
-          <div class="vmg-donut-center-txt">
-            <span class="vmg-donut-num">{{ dados.produtividade.estimado_ia_sacas_ha }}</span>
-            <span class="vmg-donut-unit">sc/ha<br>Estimado</span>
-          </div>
-        </div>
+        <p class="vmg-donut-num">
+          @if (dados.produtividade.estimado_ia_sacas_ha != null) {
+            {{ dados.produtividade.estimado_ia_sacas_ha | number:'1.2-2' }} sc/ha estimados
+          } @else {
+            Estimativa indisponível
+          }
+        </p>
         <div class="vmg-chart-legendas">
-          <div><span class="vmg-lbl">Declarado:</span> <span class="font-bold text-white">{{ dados.produtividade.declarado_sacas_ha }} sc/ha</span></div>
-          <div><span class="vmg-lbl">Ref. Regional:</span> <span class="font-bold text-white">{{ dados.produtividade.referencia_regional_sacas_ha }} sc/ha</span></div>
+          <div>Status: {{ rotuloStatus(dados.produtividade.status_compatibilidade) }}</div>
+          <div>Metodologia: {{ dados.produtividade.metodologia || "Não informada" }}</div>
+          <div><span class="vmg-lbl">Declarado:</span> <span class="font-bold text-white">{{ dados.produtividade.declarado_sacas_ha == null ? "Indisponível" : (dados.produtividade.declarado_sacas_ha | number:"1.2-2") + " sc/ha" }}</span></div>
+          <div><span class="vmg-lbl">Ref. Regional:</span> <span class="font-bold text-white">{{ dados.produtividade.referencia_regional_sacas_ha == null ? "Indisponível" : dados.produtividade.referencia_regional_sacas_ha + " sc/ha" }}</span></div>
         </div>
       </div>
 
@@ -234,6 +226,7 @@
         <mat-icon class="text-muted">shield</mat-icon> Informações do Atestado
       </h3>
 
+      @if (emitido) {
       <div class="vmg-grid-rastreabilidade">
         <div>
           <span class="vmg-lbl-rastre">Código do Atestado</span>
@@ -266,11 +259,12 @@
         </button>
       </div>
 
-      <!-- Aviso Legal VMG -->
-      <div class="vmg-legal-footer">
-        <mat-icon>verified</mat-icon>
-        Este atestado possui validade jurídica e foi emitido com base nas validações estabelecidas pela Portaria SDI/MAPA nº 739/2025.
-      </div>
+      } @else {
+        <p>{{ mensagemEmissao(dados.cabecalho.status_elegibilidade_atestado) }}</p>
+        @if (dados.cabecalho.status_processamento; as processamento) {
+          <p>Processamento da safra · {{ rotuloStatus(processamento) }}</p>
+        }
+      }
     </div>
 
   </div>

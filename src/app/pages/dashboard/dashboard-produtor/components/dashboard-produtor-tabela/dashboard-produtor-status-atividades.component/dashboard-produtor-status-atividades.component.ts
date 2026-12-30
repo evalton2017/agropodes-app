@@ -27,11 +27,11 @@ export class DashboardProdutorStatusAtividadesComponent {
 
     detalhes.forEach((d: any) => {
       const st = (d.status || '').toLowerCase();
-      if (st.includes('atenção') || st.includes('atencao')) {
+      if (st === 'pendente' || st === 'em processamento') {
         atencao += d.quantidade || 0;
-      } else if (st.includes('não') || st.includes('nao')) {
+      } else if (st === 'erro') {
         naoConforme += d.quantidade || 0;
-      } else if (st.includes('conforme')) {
+      } else if (st === 'monitorada') {
         conforme += d.quantidade || 0;
       }
     });

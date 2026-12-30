@@ -14,7 +14,7 @@
     <div class="card-content">
       <h3 class="text-green">Glebas Ativas</h3>
       <span class="value">{{ dados.glebas_ativas_total }}</span>
-      <p class="card-subtext">{{ dados.glebas_monitoradas_pct }}% monitoradas</p>
+      <p class="card-subtext">{{ dados.glebas_monitoradas_pct == null ? 'Monitoramento pendente' : dados.glebas_monitoradas_pct + '% monitoradas' }}</p>
     </div>
   </div>
 
@@ -26,8 +26,8 @@
     </div>
     <div class="card-content">
       <h3 class="text-green">Conformidade Ambiental</h3>
-      <span class="value">{{ dados.conformidade_ambiental_pct }}%</span>
-      <p class="card-subtext">Área conforme: {{ (dados.area_conforme_ha || 0) | number:'1.2-2' }} ha</p>
+      <span class="value">{{ dados.conformidade_ambiental_pct == null ? 'Pendente' : dados.conformidade_ambiental_pct + '%' }}</span>
+      <p class="card-subtext">Área conforme: {{ dados.area_conforme_ha == null ? 'Pendente' : (dados.area_conforme_ha | number:'1.2-2') + ' ha' }}</p>
     </div>
   </div>
 
@@ -52,20 +52,20 @@
     </div>
     <div class="card-content">
       <h3 class="text-purple">Atestados Emitidos</h3>
-      <span class="value">{{ dados.atestados_emitidos_total }}</span>
+      <span class="value">{{ dados.atestados_emitidos_total ?? 'Indisponível' }}</span>
       <p class="card-subtext">Nesta safra</p>
     </div>
   </div>
 
   <!-- Card 5: Alertas -->
-  <div class="vmg-card" [class.vmg-card-alert]="dados.alertas_total > 0">
+  <div class="vmg-card" [class.vmg-card-alert]="(dados.alertas_total ?? 0) > 0">
     <div class="card-icon icon-orange">
       <!-- Ícone de Alerta/Atenção -->
       <mat-icon>warning</mat-icon>
     </div>
     <div class="card-content">
       <h3 class="text-orange">Alertas</h3>
-      <span class="value" [class.text-red]="dados.alertas_total > 0">{{ dados.alertas_total }}</span>
+      <span class="value" [class.text-red]="(dados.alertas_total ?? 0) > 0">{{ dados.alertas_total ?? 'Indisponível' }}</span>
       <p class="card-subtext">Requerem atenção</p>
     </div>
   </div>
@@ -78,7 +78,7 @@
     </div>
     <div class="card-content">
       <h3 class="text-blue-dark">Glebas Monitoradas</h3>
-      <span class="value date-style">{{ dados.glebas_monitoradas_pct }} %</span>
+      <span class="value date-style">{{ dados.glebas_monitoradas_pct == null ? 'Pendente' : dados.glebas_monitoradas_pct + '%' }}</span>
       <p class="card-subtext"></p>
     </div>
   </div>

@@ -34,17 +34,16 @@ export interface ModalCarData {
         <div class="alert-box alert-danger">
           <mat-icon>error_outline</mat-icon>
           <div>
-            <strong>Situação Irregular Detectada!</strong>
+            <strong>CAR {{ data.dadosCar.status }} @if (data.dadosCar.ind_status) { ({{ data.dadosCar.ind_status }}) }</strong>
             <p>
-              O CAR informado está com o status <strong>{{ data.dadosCar.status }} ({{ data.dadosCar.descricao_status }})</strong>.
-              É necessário regularizar a situação junto ao órgão ambiental antes de cadastrar a área agrícola.
+              O cadastro de gleba exige CAR ativo. Confira o código informado e a situação atual no SICAR.
             </p>
           </div>
         </div>
       } @else {
         <div class="alert-box alert-success">
           <mat-icon>check_circle_outline</mat-icon>
-          <span>CAR Ativo e Regular. Por favor, confirme os dados abaixo para continuar:</span>
+          <span>CAR ativo na base consultada. Confirme os dados para continuar.</span>
         </div>
       }
 
@@ -67,7 +66,7 @@ export interface ModalCarData {
         <div class="info-item">
           <span class="label">Situação / Status:</span>
           <span class="badge" [ngClass]="data.podeAvancar ? 'status-ativo' : 'status-inativo'">
-            {{ data.dadosCar.status }} - {{ data.dadosCar.descricao_status }}
+            {{ data.dadosCar.status }} @if (data.dadosCar.ind_status) { ({{ data.dadosCar.ind_status }}) }
           </span>
         </div>
 

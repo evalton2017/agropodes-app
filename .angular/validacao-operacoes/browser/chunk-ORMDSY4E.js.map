@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/pages/relatorios/analista/relatorio-analista.component.ts", "src/app/pages/relatorios/analista/relatorio-analista.component.html"],
+  "sourcesContent": ["import { Component } from '@angular/core';\r\n\r\n@Component({\r\n  selector: 'app-relatorio-analista.component',\r\n  imports: [],\r\n  templateUrl: './relatorio-analista.component.html',\r\n  styleUrl: './relatorio-analista.component.scss',\r\n})\r\nexport class RelatorioAnalistaComponent {\r\n\r\n}\r\n", "<p>relatorio-analista.component works!</p>\r\n"],
+  "mappings": ";;;;;;;;;;;;;AAQM,IAAO,6BAAP,MAAO,4BAA0B;;qCAA1B,6BAA0B;EAAA;yEAA1B,6BAA0B,WAAA,CAAA,CAAA,0BAAA,GAAA,WAAA,CAAA,GAAA,OAAA,KAAA,OAAA,GAAA,MAAA,GAAA,UAAA,SAAA,oCAAA,IAAA,KAAA;AAAA,QAAA,KAAA,GAAA;ACRvC,MAAA,4BAAA,GAAA,GAAA;AAAG,MAAA,iBAAA,GAAA,qCAAA;AAAmC,MAAA,0BAAA;;;;;sEDQzB,4BAA0B,CAAA;UANtC;uBACW,oCAAkC,SACnC,CAAA,GAAE,UAAA,iDAAA,CAAA;;;;6EAIA,4BAA0B,EAAA,WAAA,8BAAA,UAAA,qEAAA,YAAA,EAAA,CAAA;AAAA,GAAA;",
+  "names": []
+}

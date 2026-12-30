@@ -49,23 +49,24 @@ jobs:
     steps:
       - name: Executar Deploy na VPS via SSH
         uses: appleboy/ssh-action@v1.0.3
+        env:
+          DOCKER_HUB_USERNAME: ${{ secrets.DOCKER_HUB_USERNAME }}
+          DOCKER_HUB_ACCESS_TOKEN: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
         with:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: 2214
+          port: 22
+          command_timeout: 10m
+          envs: DOCKER_HUB_USERNAME,DOCKER_HUB_ACCESS_TOKEN
           script: |
-            # Acessa a pasta onde está o docker-compose-app.yml na VPS
-            cd ~/develop || mkdir -p ~/develop && cd ~/develop
-
-            # Autentica no Docker Hub usando Token seguro
-            echo "${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}" | docker login -u "${{ secrets.DOCKER_HUB_USERNAME }}" --password-stdin
-
-            # Garante a existência da rede do Traefik
-            docker network inspect traefik-network >/dev/null 2>&1 || docker network create traefik-network
-
-            # Pull da imagem nova
-            docker compose -f docker-compose-app.yml pull agroprods-web
-
-            # Sobe a aplicação atualizada sem derrubar o Traefik (Zero Downtime relativo)
-            docker compose -f docker-compose-app.yml up -d --force-recreate agroprods-web
+            set -eu
+            cd "$HOME/develop/agroprodes"
+            test -f docker-compose-agroprodes.yml
+            docker network inspect agro-edge agro-backend >/dev/null
+            python3 sincronizar-infisical.py --sincronizar api
+            python3 sincronizar-infisical.py --sincronizar proc-api
+            docker compose -p agro-app -f docker-compose-agroprodes.yml --profile web config -q
+            printf '%s\n' "$DOCKER_HUB_ACCESS_TOKEN" | docker login -u "$DOCKER_HUB_USERNAME" --password-stdin
+            docker compose -p agro-app -f docker-compose-agroprodes.yml --profile web pull agroprods-web
+            docker compose -p agro-app -f docker-compose-agroprodes.yml --profile web up -d --wait --wait-timeout 180 --force-recreate --no-deps agroprods-web

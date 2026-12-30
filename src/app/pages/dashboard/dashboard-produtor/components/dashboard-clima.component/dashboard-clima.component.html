@@ -1,9 +1,12 @@
 <!-- dashboard-clima.component.html -->
 <div class="vmg-card-analitico">
   <div class="card-clima-header">
-    <h3>ClimaPageComponent - Últimos 60 dias (Média da região)</h3>
+    <h3>Clima regional — observações disponíveis</h3>
   </div>
 
+  @if (dados.data_inicio && dados.data_fim) {
+    <p>Observações de {{ dados.data_inicio | date:'dd/MM/yyyy':'UTC' }} a {{ dados.data_fim | date:'dd/MM/yyyy':'UTC' }}.</p>
+  }
   <div class="card-clima-grid">
     <!-- Card 1: Chuva Acumulada -->
     <div class="clima-subcard">
@@ -12,11 +15,8 @@
       </div>
       <div class="clima-info">
         <span class="clima-title">Chuva acumulada</span>
-        <span class="clima-value">{{ dados.chuva_acumulada_mm }} mm</span>
-        <span class="clima-delta" [ngClass]="dados.chuva_variacao_vs_media >= 0 ? 'up' : 'down'">
-          <mat-icon [svgIcon]="dados.chuva_variacao_vs_media >= 0 ? 'vmg-seta-subir' : 'vmg-seta-descer'"></mat-icon>
-          {{ getAbsVal(dados.chuva_variacao_vs_media) }}% vs. média
-        </span>
+        <span class="clima-value">{{ dados.chuva_acumulada_mm === null ? 'Indisponível' : (dados.chuva_acumulada_mm | number:'1.1-1':'pt-BR') + ' mm' }}</span>
+        <span class="clima-delta">Comparação com média indisponível</span>
       </div>
     </div>
 
@@ -27,11 +27,8 @@
       </div>
       <div class="clima-info">
         <span class="clima-title">Temperatura média</span>
-        <span class="clima-value">{{ dados.temperatura_media_celsius | number:'1.1-1':'pt-BR' }} °C</span>
-        <span class="clima-delta" [ngClass]="dados.temperatura_variacao_vs_media >= 0 ? 'up' : 'down'">
-          <mat-icon [svgIcon]="dados.temperatura_variacao_vs_media >= 0 ? 'vmg-seta-subir' : 'vmg-seta-descer'"></mat-icon>
-          {{ dados.temperatura_variacao_vs_media >= 0 ? '+' : '' }}{{ dados.temperatura_variacao_vs_media }} °C vs. média
-        </span>
+        <span class="clima-value">{{ dados.temperatura_media_celsius === null ? 'Indisponível' : (dados.temperatura_media_celsius | number:'1.1-1':'pt-BR') + ' °C' }}</span>
+        <span class="clima-delta">Comparação com média indisponível</span>
       </div>
     </div>
 
@@ -42,11 +39,8 @@
       </div>
       <div class="clima-info">
         <span class="clima-title">Dias sem chuva</span>
-        <span class="clima-value">{{ dados.dias_sem_chuva }} dias</span>
-        <span class="clima-delta" [ngClass]="dados.dias_sem_chuva_variacao_vs_media >= 0 ? 'danger-up' : 'down'">
-          <mat-icon [svgIcon]="dados.dias_sem_chuva_variacao_vs_media >= 0 ? 'vmg-seta-subir' : 'vmg-seta-descer'"></mat-icon>
-          {{ getAbsVal(dados.dias_sem_chuva_variacao_vs_media) }}% vs. média
-        </span>
+        <span class="clima-value">{{ dados.dias_sem_chuva === null ? 'Indisponível' : dados.dias_sem_chuva + ' dias' }}</span>
+        <span class="clima-delta">Comparação com média indisponível</span>
       </div>
     </div>
 
@@ -57,8 +51,8 @@
       </div>
       <div class="clima-info">
         <span class="clima-title">Velocidade do vento</span>
-        <span class="clima-value">{{ dados.velocidade_vento_km_h | number:'1.1-1':'pt-BR' }} km/h</span>
-        <span class="clima-status-txt">{{ dados.velocidade_vento_status }}</span>
+        <span class="clima-value">{{ dados.velocidade_vento_km_h === null ? 'Indisponível' : (dados.velocidade_vento_km_h | number:'1.1-1':'pt-BR') + ' km/h' }}</span>
+        <span class="clima-status-txt">{{ dados.velocidade_vento_status ?? 'Sem observações' }}</span>
       </div>
     </div>
   </div>

@@ -22,6 +22,7 @@ import { PessoaService } from '../../../service/pessoa.service';
 import { timeout, catchError, of } from 'rxjs';
 
 import {
+  GlebaItem,
   RespostaDashboardProdutor,
   ProdutividadeEstimadaResponse,
   ClimaResumoResponse
@@ -94,6 +95,43 @@ export class DashboardProdutorComponent implements OnInit {
 
   ngOnInit(): void {}
 
+  safraCartao(gleba: GlebaItem): string {
+    return (this.glebaSelecionada()?.idGleba === gleba.idGleba && this.safraSelecionada())
+      || gleba.safraPadrao || '';
+  }
+
+  indicadoresCartao(gleba: GlebaItem) {
+    const dados = gleba.indicadores?.[this.safraCartao(gleba)];
+    const linha = (nome: string, codigo: string | null | undefined, textos: Record<string, string>) => {
+      const valor = codigo && Object.hasOwn(textos, codigo) ? textos[codigo] : 'Pendente';
+      const tom = ['Conforme', 'Condizente', 'Compatível', 'Elegível', 'Emitido'].includes(valor)
+        ? 'positivo' : ['Não conforme', 'Divergente', 'Fora da janela'].includes(valor)
+        ? 'alerta' : 'aguardando';
+      return { nome, valor, tom };
+    };
+    return [
+      linha('Conformidade ambiental', dados?.ambiental, { CONFORME: 'Conforme', NAO_CONFORME: 'Não conforme' }),
+      linha('Classificação da cultura', dados?.cultura, {
+        CONDIZENTE: 'Condizente', DIVERGENTE: 'Divergente', REVISAO_MANUAL: 'Revisão manual'
+      }),
+      linha('Plantio (ZARC)', dados?.zarc, {
+        CONFORME: 'Conforme', CONFORME_20: 'Na janela · 20%', CONFORME_30: 'Na janela · 30%',
+        CONFORME_40: 'Na janela · 40%', FORA_JANELA: 'Fora da janela',
+        FORA_JANELA_SEM_CENARIO: 'Fora da janela', PENDENTE_CENARIO: 'Informar cenário',
+        RISCO_ACIMA_LIMITE: 'Risco acima do limite', SEM_COBERTURA_ZARC: 'Sem cobertura'
+      }),
+      linha('Produtividade', dados?.produtividade, {
+        COMPATIVEL: 'Compatível', INCOMPATIVEL: 'Divergente', DIVERGENTE: 'Divergente',
+        REVISAO_MANUAL: 'Revisão manual', DADOS_INSUFICIENTES: 'Dados insuficientes'
+      }),
+      linha('Atestado VMG', dados?.atestado || 'AGUARDANDO', {
+        ELEGIVEL: 'Elegível', EMITIDO: 'Emitido', AGUARDANDO: 'Aguardando validação',
+        AGUARDANDO_PROCESSAMENTO: 'Aguardando validação', PENDENTE_ZARC: 'Aguardando ZARC',
+        ZARC_NAO_CONFORME: 'Revisar ZARC', REVISAO_NECESSARIA: 'Aguardando validação'
+      })
+    ];
+  }
+
   /**
    * Busca a lista de glebas do proprietário
    */
@@ -122,6 +160,7 @@ export class DashboardProdutorComponent implements OnInit {
    */
   public selecionarGleba(gleba: any): void {
     this.glebaSelecionada.set(gleba);
+    this.safraSelecionada.set(gleba.safraPadrao || "");
     const idProdutor = this.produtor()?.id;
     if (idProdutor && this.safraSelecionada()) {
       this.publicarFiltrosEBuscarDados(idProdutor, this.safraSelecionada(), gleba.idGleba);
@@ -146,8 +185,11 @@ export class DashboardProdutorComponent implements OnInit {
           if (res?.safras?.length) {
             this.listaSafras.set(res.safras);
             const safraInicial = res.safra_principal || res.safras[0];
+            if (this.glebaSelecionada()) return;
             this.safraSelecionada.set(safraInicial);
             this.carregarResumoGeral(idProdutor, safraInicial);
+          } else {
+            this.carregarResumoGeral(idProdutor, "");
           }
         }
       });
@@ -231,6 +273,8 @@ export class DashboardProdutorComponent implements OnInit {
       idGleba: idGleba
     };
 
+    this.dadosProdutividade.set(null);
+    this.dadosClima.set(null);
     this.produtorService.obterProdutividadeEstimada(idProdutor, filtro)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

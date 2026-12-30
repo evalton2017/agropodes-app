@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { PessoaService } from '../../../service/pessoa.service';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -25,6 +26,7 @@ import {ModuloCadastroComponent} from '../components/modulo-cadastro.component/m
   styleUrls: ['./operacoes.component.scss']
 })
 export class OperacoesComponent {
+  readonly pessoaService = inject(PessoaService);
 
   abaAtiva = signal<'usuarios' | 'empresas' | 'modulos' | 'perfis'>('usuarios');
 

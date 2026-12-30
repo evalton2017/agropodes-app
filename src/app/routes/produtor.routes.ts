@@ -48,12 +48,7 @@ export const PRODUTOR_ROUTES: Routes = [
         loadComponent: () =>
           import('../pages/relatorios/produtor/detalhe-car/relatorio-detalhe-car.component').then(m => m.RelatorioDetalheCarComponent)
       },
-      {
-        path: 'glebas',
-        loadComponent: () =>
-          import('../pages/monitoramento/analista/components/glebas-list/glebas-list').then(m => m.AppGlebasListComponent)
-      },
-      {
+{
         path: 'caderno-campo',
         loadComponent: () =>
           import('../pages/caderno-campo/caderno-campo-page.component').then(m => m.CadernoCampoPageComponent)

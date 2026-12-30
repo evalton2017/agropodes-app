@@ -26,6 +26,7 @@ export interface Pessoa {
   nome: string;
   email: string;
   idKeycloak: string;
+  ativo?: boolean;
   cpfCnpj?: string;
   tipo: 'PRODUTOR' | 'ANALISTA' | 'ADMIN';
   perfil?: Perfil;

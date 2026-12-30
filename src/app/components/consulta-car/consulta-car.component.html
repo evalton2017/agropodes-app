@@ -59,14 +59,14 @@
             <td>
               <!-- CORREÇÃO 1: Substituído 'element.status?.toLowerCase()' por 'element.status.toLowerCase()' -->
               <span class="badge" [ngClass]="element.status.toLowerCase()">
-                {{ element.status }}
+                {{ element.status }} @if (element.ind_status) { ({{ element.ind_status }}) }
               </span>
             </td>
-            <td>{{ element.area_total_declarada_ha | number:'1.2-4' }}</td>
+            <td>{{ element.area_total_imovel | number:'1.2-4' }}</td>
             <td>
-              {{ element.detalhamento_ambiental.reserva_legal ? 'Possui' : 'Não Informado' }}
+              {{ element.detalhamento_ambiental?.reserva_legal ? 'Possui' : 'Não Informado' }}
             </td>
-            <td class="truncate-cell" [title]="element.geometria">{{ element.geometria }}</td>
+            <td class="truncate-cell" [title]="element.geometria_imovel_wkt">{{ element.geometria_imovel_wkt }}</td>
           </tr>
           </tbody>
         </table>

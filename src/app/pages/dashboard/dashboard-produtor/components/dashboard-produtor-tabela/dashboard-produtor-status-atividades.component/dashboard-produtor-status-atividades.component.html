@@ -5,7 +5,7 @@
     <div class="vmg-widget-status-header">
       <div class="header-left">
         <h3>Status das Glebas</h3>
-        <p>Consolidado operacional da safra</p>
+        <p>Situação do processamento da safra</p>
       </div>
     </div>
 
@@ -22,9 +22,9 @@
         @for (item of dados?.status_glebas?.detalhes; track item.status) {
           <div class="legend-line">
             <span class="dot" [ngClass]="{
-              'bg-green': item.status?.toLowerCase()?.includes('conforme') && !item.status?.toLowerCase()?.includes('não') && !item.status?.toLowerCase()?.includes('nao'),
-              'bg-yellow': item.status?.toLowerCase()?.includes('atenção') || item.status?.toLowerCase()?.includes('atencao'),
-              'bg-red': item.status?.toLowerCase()?.includes('não conforme') || item.status?.toLowerCase()?.includes('nao conforme')
+              'bg-green': item.status === 'Monitorada',
+              'bg-yellow': item.status === 'Pendente' || item.status === 'Em processamento',
+              'bg-red': item.status === 'Erro'
             }">●</span>
             <span class="lbl">{{ item.status }}</span>
             <span class="qty">{{ item.quantidade }} ({{ item.percentual }}%)</span>
@@ -62,6 +62,7 @@
       }
     </div>
 
+    @if (!dados?.proximas_atividades?.length) { <p>Nenhuma atividade pendente registrada para esta safra. O monitoramento da safra é encerrado após a colheita.</p> }
     <button type="button" class="vmg-btn-link">Ver todas atividades</button>
   </div>
 

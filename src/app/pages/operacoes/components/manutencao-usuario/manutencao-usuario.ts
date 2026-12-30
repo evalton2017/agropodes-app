@@ -36,11 +36,15 @@ import {AlertService} from '../../../../components/service/alert.service';
   styleUrls: ['./manutencao-usuario.scss']
 })
 export class ManutencaoUsuarioComponent implements OnInit {
+  readonly pessoaServiceLogada = inject(PessoaService);
+  perfisPermitidos() {
+    return this.listaPerfis().filter(p => this.pessoaServiceLogada.administrador() || p.tipoBase !== 'ADMIN');
+  }
   private readonly manutencaoService = inject(ManutencaoService);
   private readonly pessoaService = inject(PessoaService);
   private readonly alertaService = inject(AlertService)
 
-  displayedColumns: string[] = ['nome', 'email', 'tipo', 'cpfCnpj','empresa', 'perfil', 'acoes'];
+  displayedColumns: string[] = ['nome', 'email', 'tipo', 'cpfCnpj','empresa', 'perfil', 'status', 'acoes'];
   dataSource = signal<any[]>([]);
   totalElements = signal(0);
   pageSize = signal(10);
@@ -62,34 +66,35 @@ export class ManutencaoUsuarioComponent implements OnInit {
   });
 
   listaPerfis = signal<any[]>([]);
+  listaEmpresas = signal<any[]>([]);
+  erroLista = signal<string | null>(null);
+  salvando = signal(false);
 
   ngOnInit(): void {
     this.carregarUsuarios();
     this.carregarPerfis();
+    if (this.pessoaServiceLogada.administrador()) this.manutencaoService.listarEmpresasPaginated(0, 200).subscribe({next: r => this.listaEmpresas.set(r.content), error: () => this.alertaService.error("Não foi possível carregar empresas.")});
   }
 
   carregarUsuarios(page = 0, size = 10) {
-    const empresaId = this.pessoaService.produtorAtual()?.empresa?.id;
-    if (!empresaId) return;
-
-    this.manutencaoService.listarUsuariosPorEmpresa(empresaId, page, size).subscribe({
+    this.erroLista.set(null);
+    this.manutencaoService.listarTodosUsuarios(page, size).subscribe({
       next: (res: any) => {
         this.dataSource.set(res.content);
         this.totalElements.set(res.totalElements);
       },
-      error: (err) => console.error('Erro ao buscar usuários:', err)
+      error: (err) => { this.dataSource.set([]); this.totalElements.set(0); this.erroLista.set(err.status === 403 ? 'Acesso administrativo necessário.' : 'Não foi possível carregar os usuários.'); }
     });
   }
 
   carregarPerfis() {
     this.manutencaoService.listarPerfis().subscribe({
       next: (res: any) => {
-        const perfisProdutor = res.filter((p: any) => !p.codigo?.includes('ANALISTA') && !p.codigo?.includes('ADMIN'))
-        this.listaPerfis.set(perfisProdutor.length ? perfisProdutor : res);
+        this.listaPerfis.set(res);
       },
-      error: (error) => {
-        console.log(error);
-        this.alertaService.error(error.message.detail);
+      error: () => {
+        this.listaPerfis.set([]);
+        this.alertaService.error('Não foi possível carregar os perfis. Recarregue a página e tente novamente.');
       }
     });
   }
@@ -122,7 +127,11 @@ export class ManutencaoUsuarioComponent implements OnInit {
     this.usuarioSelecionado.set({
       ...pessoa,
       cpfCnpj: pessoa.cpfCnpj || pessoa.cpf || '',
-      cnpjEmpresa: pessoa.empresa?.cnpj || ''
+      cnpjEmpresa: pessoa.empresa?.cnpj || '',
+      empresaId: pessoa.empresa?.id ?? null,
+      perfilId: pessoa.perfil?.id ?? null,
+      telefoneDdd: pessoa.telefoneDdd ?? '',
+      telefoneNumero: pessoa.telefoneNumero ?? ''
     });
     this.drawerAberto.set(true);
   }
@@ -154,17 +163,22 @@ export class ManutencaoUsuarioComponent implements OnInit {
 
   salvar() {
     const dados = this.usuarioSelecionado();
-    const idEmpresa = dados.empresa?.id;
-
+    if (this.salvando()) return;
     if (this.modoEdicao()) {
-      // Atualizar Usuário
-      this.manutencaoService.atualizarUsuario(dados.id, dados.nome, dados.ativo, dados.perfilId, idEmpresa).subscribe({
+      this.salvando.set(true);
+      this.manutencaoService.atualizarUsuarioAdmin(dados.id, {
+        nome: dados.nome, email: dados.email, ativo: dados.ativo,
+        perfilId: dados.perfilId, empresaId: dados.empresaId,
+        telefoneDdd: dados.telefoneDdd, telefoneNumero: dados.telefoneNumero
+      }).subscribe({
         next: () => {
+          this.salvando.set(false);
           this.alertaService.success('Usuário atualizado com sucesso!');
           this.fecharActionbar();
           this.carregarUsuarios(this.pageIndex(), this.pageSize());
         },
         error: (err) => {
+          this.salvando.set(false);
           const mensagemErro = err.error?.detail || err.error?.message || 'Erro ao atualizar usuário.';
           this.alertaService.error(mensagemErro);
         }

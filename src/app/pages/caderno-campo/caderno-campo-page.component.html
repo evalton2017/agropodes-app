@@ -19,12 +19,18 @@
 
     <!-- 3. DETALHES DO CADERNO DE CAMPO -->
     <div class="vmg-secao-caderno-main">
-      @if (safraSelecionada()) {
+      @if (carregando() && safraSelecionada()) {
+        <p>Carregando Caderno de Campo...</p>
+      } @else if (safraSelecionada() && cadernoAtivo()) {
         <app-caderno-campo-detalhado
           [glebaId]="idGleba"
           [safra]="safraSelecionada()!"
-          [caderno]="cadernoAtivo()">
+          [caderno]="cadernoAtivo()"
+          [perfilAnalista]="false">
         </app-caderno-campo-detalhado>
+      } @else if (erroConsulta(); as erro) {
+        <p role="status">{{ erro }}</p>
+        <button mat-stroked-button type="button" (click)="tentarNovamente()">Tentar novamente</button>
       } @else {
         <div class="vmg-empty-state-sub">
           <p>Por favor, selecione uma safra acima para carregar o Caderno de Campo.</p>

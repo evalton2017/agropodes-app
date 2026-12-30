@@ -17,6 +17,14 @@ export class ManutencaoService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.url}/manutencao-usuarios`;
 
+  listarTodosUsuarios(page = 0, size = 10): Observable<any> {
+    return this.http.get(`${this.baseUrl}/todos?page=${page}&size=${size}`);
+  }
+
+  atualizarUsuarioAdmin(id: number, dados: any): Observable<any> {
+    return this.http.put(`${this.baseUrl}/${id}/dados-admin`, dados);
+  }
+
   listarUsuariosPorEmpresa(empresaId: number, page: number = 0, size: number = 10): Observable<any> {
     return this.http.get(`${this.baseUrl}/empresa/${empresaId}?page=${page}&size=${size}`);
   }

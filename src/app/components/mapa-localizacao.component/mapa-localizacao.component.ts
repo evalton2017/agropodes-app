@@ -20,7 +20,6 @@ import {MatAutocompleteModule} from '@angular/material/autocomplete';
 import {parse} from 'wellknown';
 import {EstadoBrasileiro, ESTADOS_BRASILEIROS} from '../../shared/model/estados.constants';
 import {MunicipioResponse} from '../../pages/model/gleba.model';
-import {GlebaService} from '../../service/gleba.service';
 
 @Component({
   selector: 'app-mapa-localizacao',
@@ -55,7 +54,6 @@ export class MapaLocalizacaoComponent implements OnInit {
   readonly latitudeCentroide = signal<string>('-09.968400');
   readonly longitudeCentroide = signal<string>('-44.416210');
   readonly termoBuscaMunicipio = signal<string>('');
-  private glebaService = inject(GlebaService);
 
 
   municipiosFiltrados = computed(() => {
@@ -92,11 +90,7 @@ export class MapaLocalizacaoComponent implements OnInit {
     this.formWizard.get('codigo_municipio')?.valueChanges.subscribe(codigo => {
       const municipioSelecionado = this.listaMunicipios.find(m => m.codigo_municipio === codigo);
       if (municipioSelecionado) {
-        this.formWizard.patchValue({
-          estado: municipioSelecionado.sigla_uf,
-          bacia_hidrografica: 'Bacia do Parnaíba',
-          regiao_planejamento: 'Sul Piauiense'
-        });
+        this.formWizard.patchValue({estado: municipioSelecionado.sigla_uf});
         this.cdr.detectChanges();
       }
     });
@@ -190,25 +184,7 @@ export class MapaLocalizacaoComponent implements OnInit {
           lng: centro.lng.toFixed(6)
         });
 
-        this.glebaService.geocodificarCentroide(centro.lat, centro.lng).subscribe({
-          next: (dadosMunicipio) => {
-            this.formWizard.patchValue({
-              estado: dadosMunicipio.sigla_uf,
-              codigo_municipio: dadosMunicipio.codigo_municipio
-            });
-
-            this.formWizard.get('estado')?.disable();
-            this.formWizard.get('codigo_municipio')?.disable();
-
-            this.cdr.detectChanges();
-          },
-          error: (err) => {
-            console.warn('Coordenadas fora da malha urbana de match automático. Liberando edição manual.', err);
-            // Liberação explícita de segurança caso o polígono caia em região de fronteira zerada
-            this.formWizard.get('estado')?.enable();
-            this.formWizard.get('codigo_municipio')?.enable();
-          }
-        });
+        // O centro da caixa do mapa não determina o município: manter o dado do CAR.
       }
 
 

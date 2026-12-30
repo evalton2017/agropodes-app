@@ -272,9 +272,9 @@
   }
 
   &.error {
-    background-color: rgba(211, 47, 47, 0.2);
-    color: #ff8a80;
-    border-left: 4px solid #d32f2f;
+    background-color: #ffcc3310;
+    color: #ffda68;
+    border-left: 4px solid #facc15;
   }
 
   .zarc-header-row {
@@ -399,3 +399,53 @@
     color: var(--white-80, rgba(255, 255, 255, 0.8)) !important;
   }
 }
+
+.aviso-safra {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 12px 0 28px;
+  padding: 14px 16px;
+  border: 1px solid #facc154d;
+  border-left: 4px solid #facc15;
+  border-radius: 8px;
+  background: #facc150d;
+  color: #ffda68;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+
+  mat-icon { flex: none; color: #facc15; }
+  button { margin-top: 12px; color: inherit; border-color: #facc1580; }
+  strong { color: #ffe997; }
+}
+
+.aviso-safra, .resumo-janelas {
+  p { color: inherit; margin: 0; line-height: inherit; }
+  p + p, strong + p, p + strong { display: block; margin-top: 6px; }
+}
+
+.resumo-janelas, .instrucao-plantio {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 14px 0 22px;
+  strong { color: #c0ef73; }
+}
+
+.zarc-secao-obrigatoria {
+  .aviso-safra { margin: 16px 0 0; }
+  mat-form-field { width: 100%; }
+}
+
+.card-sugestao-clicavel {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  flex-wrap: wrap;
+  gap: 10px;
+  &:focus-visible { outline: 2px solid #a3e635; }
+}
+
+.actions-row { flex-wrap: wrap; }
+.form-grid-2-columns > .grid-column { min-width: 0; }

@@ -11,7 +11,8 @@ export const ANALISTA_ROUTES: Routes = [
     children: [
       {
         path: 'operacoes',
-        data: { roles: ['USER_ADMIN'] },
+        canActivate: [authGuard],
+        data: { roles: ['USER_ADMIN', 'USER_ANALISTA'] },
         loadComponent: () =>
           import('../pages/operacoes/operacoes.component/operacoes.component').then(m => m.OperacoesComponent)
       },

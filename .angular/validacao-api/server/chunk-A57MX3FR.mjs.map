@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/pages/dashboard/service/dashboard-filtro.service.ts"],
+  "sourcesContent": ["import { Injectable, signal } from '@angular/core';\r\n\r\nexport interface FiltrosDashboard {\r\n  safra?: string;\r\n  estado?: string;\r\n  inicio?: string;\r\n  fim?: string;\r\n  idGleba?: number;\r\n}\r\n\r\n@Injectable({\r\n  providedIn: 'root'\r\n})\r\nexport class DashboardFiltroService {\r\n\r\n  filtrosAtivos = signal<FiltrosDashboard>({\r\n    safra: '2025/2026',\r\n    estado: 'Todos'\r\n  });\r\n\r\n  definirFiltros(novosFiltros: FiltrosDashboard) {\r\n    this.filtrosAtivos.set(novosFiltros);\r\n  }\r\n}\r\n"],
+  "mappings": ";;;;;;;;;AAaM,IAAO,yBAAP,MAAO,wBAAsB;EAEjC,gBAAgB,OAAyB;IACvC,OAAO;IACP,QAAQ;KACT,GAAA,YAAA,CAAA,EAAA,WAAA,gBAAA,CAAA,IAAA,CAAA,CAAA;EAED,eAAe,cAA8B;AAC3C,SAAK,cAAc,IAAI,YAAY;EACrC;;qCATW,yBAAsB;EAAA;4EAAtB,yBAAsB,SAAtB,wBAAsB,WAAA,YAFrB,OAAM,CAAA;;;sEAEP,wBAAsB,CAAA;UAHlC;WAAW;MACV,YAAY;KACb;;;",
+  "names": []
+}

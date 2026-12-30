@@ -3,6 +3,24 @@
   @if (!isAutenticado()) {
     <home-publico></home-publico>
   }
+  @else if (pessoaService.administrador() && pessoaService.podeOperar()) {
+    <main class="content">
+      <mat-card appearance="outlined" class="painel-admin">
+        <mat-card-header>
+          <mat-card-title>Administração</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p>Gerencie usuários, empresas, perfis e módulos do AgroProdes.</p>
+        </mat-card-content>
+        <mat-card-actions>
+          <a mat-flat-button routerLink="/operacoes"><mat-icon>admin_panel_settings</mat-icon>Abrir Operações</a>
+        </mat-card-actions>
+      </mat-card>
+    </main>
+  }
+  @else if (possuiRole('USER_ADMIN') && pessoaService.carregandoPerfil()) {
+    <p role="status">Carregando perfil…</p>
+  }
   @else if (possuiRole('USER_PRODUTOR')) {
     <main class="content">
       <app-dashboard-produtor />

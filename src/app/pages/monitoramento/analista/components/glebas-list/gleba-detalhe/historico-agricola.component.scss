@@ -1,0 +1,16 @@
+.historico { margin: 1.5rem 0; padding: 1.25rem; border: 1px solid #405b49; border-radius: 12px; background: #10251a; color: #f0f6ed; }
+.cabecalho, .acoes-relatorio { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+h3 { margin: 0 0 .4rem; }
+p { margin: .5rem 0; }
+.aviso, .nota { color: #f5d56b; font-size: .9rem; }
+.erro { color: #ffb7ae; }
+button { padding: .6rem 1rem; border: 1px solid #a0bd85; border-radius: 6px; background: #1c3827; color: #fff; cursor: pointer; }
+button.acao { background: #a8e61d; color: #142000; font-weight: 600; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+details { margin-top: 1rem; border: 1px solid #405b49; border-radius: 6px; padding: .8rem; }
+summary { cursor: pointer; font-weight: 600; }
+.acoes-relatorio { margin-top: 1rem; }
+progress { flex: 1; accent-color: #a8e61d; min-width: 10rem; }
+.rolagem { overflow-x: auto; margin-top: .8rem; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem; }
+th, td { border-bottom: 1px solid #405b49; padding: .6rem; white-space: nowrap; }

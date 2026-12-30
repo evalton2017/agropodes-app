@@ -23,12 +23,12 @@
           <td>
             <span class="vmg-badge" [ngClass]="{
               'badge-success': item.status === 'Conforme',
-              'badge-warning': item.status === 'Atenção',
+              'badge-warning': item.status === 'Atenção' || item.status === 'Pendente',
               'badge-danger': item.status === 'Não Conforme'
-            }">✓ {{ item.status }}</span>
+            }">{{ item.status }}</span>
           </td>
-          <td class="text-right text-muted">{{ item.area_ha | number:'1.2-2' }}</td>
-          <td class="text-right font-bold">{{ item.percentual }}%</td>
+          <td class="text-right text-muted">{{ item.area_ha == null ? '—' : (item.area_ha | number:'1.2-2') }}</td>
+          <td class="text-right font-bold">{{ item.percentual == null ? 'Pendente' : item.percentual + '%' }}</td>
         </tr>
       }
     </tbody>
@@ -37,9 +37,9 @@
 
 <div class="vmg-table-footer-banner">
   <div class="footer-left">
-    <h4>✓ Conformidade Ambiental Geral</h4>
+    <h4>Conformidade Ambiental Geral</h4>
     <p>Com base nas validações da safra atual</p>
   </div>
   <div class="footer-right">
-    <span class="score-pct">{{ conformidade.conformidade_geral_pct }}%</span>
+    <span class="score-pct">{{ conformidade.conformidade_geral_pct == null ? 'Pendente' : conformidade.conformidade_geral_pct + '%' }}</span>
   </div></div>

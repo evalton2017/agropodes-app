@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, ViewChild, ElementRef, AfterViewInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import Chart from 'chart.js/auto';
@@ -11,7 +11,7 @@ import { ProdutividadeEstimadaResponse } from '../../../model/dashboard-produtor
   templateUrl: './dashboard-produtividade.html',
   styleUrls: ['./dashboard-produtividade.scss']
 })
-export class DashboardProdutividadeComponent implements OnChanges, AfterViewInit {
+export class DashboardProdutividadeComponent implements OnChanges, AfterViewInit, OnDestroy {
   @Input({ required: true }) dados!: ProdutividadeEstimadaResponse;
   @ViewChild('chartCanvas') chartCanvas!: ElementRef<HTMLCanvasElement>;
 
@@ -25,6 +25,10 @@ export class DashboardProdutividadeComponent implements OnChanges, AfterViewInit
 
   ngAfterViewInit(): void {
     this.renderizarGrafico();
+  }
+
+  ngOnDestroy(): void {
+    this.chartInstance?.destroy();
   }
 
   private renderizarGrafico(): void {
