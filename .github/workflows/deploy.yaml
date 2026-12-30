@@ -57,6 +57,7 @@ jobs:
           username: ${{ secrets.USERNAME }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: 22
+          timeout: 90s
           command_timeout: 10m
           envs: DOCKER_HUB_USERNAME,DOCKER_HUB_ACCESS_TOKEN
           script: |
@@ -64,8 +65,7 @@ jobs:
             cd "$HOME/develop/agroprodes"
             test -f docker-compose-agroprodes.yml
             docker network inspect agro-edge agro-backend >/dev/null
-            python3 sincronizar-infisical.py --sincronizar api
-            python3 sincronizar-infisical.py --sincronizar proc-api
+            test -s proc-api/.env || { printf '%s\n' 'Falta proc-api/.env para validar o Compose.' >&2; exit 1; }
             docker compose -p agro-app -f docker-compose-agroprodes.yml --profile web config -q
             printf '%s\n' "$DOCKER_HUB_ACCESS_TOKEN" | docker login -u "$DOCKER_HUB_USERNAME" --password-stdin
             docker compose -p agro-app -f docker-compose-agroprodes.yml --profile web pull agroprods-web
