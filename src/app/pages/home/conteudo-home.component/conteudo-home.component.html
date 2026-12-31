@@ -1,200 +1,76 @@
-<div class="hero-wrapper">
-  <section class="hero-section">
-    <div class="hero-container">
-
-      <div class="hero-text-block">
-        <span class="side-tag">EPSG : 4326</span>
-
-        <div class="badge-tag">
-          <span class="badge-dot"></span>
-          INFRAESTRUTURA VMG • PORTARIA SDI/MAPA 739/2025
+<section id="inicio" class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Verificação · Monitoramento · Conformidade</span>
+      <h1>Uma visão clara de <span>cada safra.</span></h1>
+      <p class="lead">Acompanhe suas glebas, consulte evidências agrícolas e socioambientais e acesse os resultados da safra em um só lugar.</p>
+      <form class="car-search" (submit)="consultarCar(codigoCar.value, $event)">
+        <label for="codigo-car">Consultar por CAR</label>
+        <div class="search-row">
+          <input #codigoCar id="codigo-car" name="car" placeholder="Ex.: MT-5100201-..." required autocomplete="off">
+          <button class="primary" type="submit">Consultar CAR <span aria-hidden="true">→</span></button>
         </div>
-
-        <h1 class="hero-title">
-          Cada talhão, verificado.
-          <span class="highlight">Cada safra, comprovada.</span>
-        </h1>
-
-        <p class="hero-description">
-          O AgroProdes cruza a gleba declarada pelo produtor com quinze bases oficiais, classifica a cultura efetivamente plantada por inteligência artificial e emite atestados imutáveis com Identificador Único — dentro do padrão nacional de verificação agrícola, monitoramento e conformidade de grãos.
-        </p>
-
-        <div class="hero-cta-group">
-          <button mat-flat-button class="btn-cta-primary" (click)="consultarAtestado()">
-            <span>Consulte sua Propriedade</span>
-            <mat-icon>arrow_forward</mat-icon>
-          </button>
-        </div>
-      </div>
-
-      <div class="metrics-card">
-        <h3 class="metrics-header">PARÂMETROS NORMATIVOS</h3>
-
-        <div class="metric-item">
-          <div class="metric-info">
-            <p class="metric-label">Padrão mínimo de acurácia atendido</p>
-            <span class="metric-sub">Acurácia dos modelos</span>
-          </div>
-          <div class="metric-value">90%</div>
-        </div>
-
-        <div class="metric-item">
-          <div class="metric-info">
-            <p class="metric-label">Disponibilidade mínima dos sistemas</p>
-            <span class="metric-sub">Disponibilidade</span>
-          </div>
-          <div class="metric-value">99%</div>
-        </div>
-
-        <div class="metric-item">
-          <div class="metric-info">
-            <p class="metric-label">Prazo máximo de emissão do atestado</p>
-            <span class="metric-sub">Prazo de emissão</span>
-          </div>
-          <div class="metric-value">45 min</div>
-        </div>
-
-        <div class="metric-item">
-          <div class="metric-info">
-            <p class="metric-label">Histórico retroativo de classificação</p>
-            <span class="metric-sub">Série histórica</span>
-          </div>
-          <div class="metric-value font-small">60 meses</div>
-        </div>
-      </div>
-
+        <small>Consulte as informações disponíveis para o código do imóvel rural.</small>
+      </form>
+      <div class="actions"><a class="outline" href="#solucoes">Conhecer soluções</a></div>
     </div>
-  </section>
-</div>
-
-<section class="modules-section">
-  <div class="modules-container">
-
-    <div class="section-badge-row">
-      <span class="step-num">01</span>
-      <span class="line-divider"></span>
-      <div class="badge-tag green">
-        ARQUITETURA MODULAR
-      </div>
-      <span class="line-divider flex-1"></span>
+    <div class="hero-image" role="img" aria-label="Animação ilustrativa de monitoramento de gleba e indicadores">
+      <svg class="map-overlay" viewBox="0 0 400 230" aria-hidden="true">
+        <path class="boundary" d="M90 65 L251 36 L325 115 L151 166 Z"/>
+        <circle class="pulse" cx="210" cy="94" r="7"/>
+      </svg>
+      <div class="visual-caption"><span>Monitoramento por gleba</span><small>Ilustração</small></div>
     </div>
-
-    <div class="modules-header-grid">
-      <h2 class="modules-title">
-        Quatro módulos que cobrem o ciclo inteiro da conformidade
-      </h2>
-      <p class="modules-intro">
-        A portaria admite implementação em módulos e em etapas. Cada bloco do AgroProdes é independente e interoperável, e endereço um conjunto específico de requisitos do normativo.
-      </p>
-    </div>
-
-    <div class="cards-grid">
-
-      <div class="module-card">
-        <div class="card-top-bar">
-          <div class="icon-box">
-            <mat-icon>crop_free</mat-icon>
-          </div>
-          <span class="module-tag">CONTROLE SISTÊMICO DE PRODUÇÃO</span>
-        </div>
-
-        <h3 class="card-title">Verificação Agrícola</h3>
-        <p class="card-desc">
-          Cruzamento da gleba declarada com 15 bases oficiais e classificação de cultura por inteligência artificial.
-        </p>
-
-        <ul class="card-features">
-          <li><span class="bullet">◆</span> Validação por área delimitada (gleba) e por raio baseado no centroide</li>
-          <li><span class="bullet">◆</span> Classificação de culturas em safra vigente e nas cinco safras anteriores</li>
-          <li><span class="bullet">◆</span> Confronto entre cultura declarada e cultura observada por satélite</li>
-        </ul>
-
-        <a class="module-link" (click)="verModulo('verificacao')">
-          <span>Ver o módulo</span>
-          <mat-icon class="link-arrow">call_made</mat-icon>
-        </a>
-      </div>
-
-      <div class="module-card">
-        <div class="card-top-bar">
-          <div class="icon-box">
-            <mat-icon>sensors</mat-icon>
-          </div>
-          <span class="module-tag">RASTREABILIDADE DE CONTRATOS</span>
-        </div>
-
-        <h3 class="card-title">Monitoramento de Safra</h3>
-        <p class="card-desc">
-          Acompanhamento fim a fim de contratos subsidiados, com metadados GeoTIFF e caderno de campo individualizado.
-        </p>
-
-        <ul class="card-features">
-          <li><span class="bullet">◆</span> Monitoramento de contratos de Plano Safra, Subvenção Rural e Proagro</li>
-          <li><span class="bullet">◆</span> Download de metadados em GeoTIFF por contrato individualizado</li>
-          <li><span class="bullet">◆</span> Bandas espectrais: Vermelho, NIR, SWIR 1, Red Edge 1, Verde e Azul</li>
-        </ul>
-
-        <a class="module-link" (click)="verModulo('monitoramento')">
-          <span>Ver o módulo</span>
-          <mat-icon class="link-arrow">call_made</mat-icon>
-        </a>
-      </div>
-
-      <div class="module-card">
-        <div class="card-top-bar">
-          <div class="icon-box">
-            <mat-icon>eco</mat-icon>
-          </div>
-          <span class="module-tag">CAPACITAÇÃO E MANEJO</span>
-        </div>
-
-        <h3 class="card-title">Assessoramento Digital</h3>
-        <p class="card-desc">
-          Capacitação digital com aconselhamento de janela de plantio, absorção de chuvas e manejo de solo.
-        </p>
-
-        <ul class="card-features">
-          <li><span class="bullet">◆</span> Melhor janela de plantio para a cultura identificada</li>
-          <li><span class="bullet">◆</span> Melhor janela para absorção das chuvas conforme a cultura</li>
-          <li><span class="bullet">◆</span> Matéria orgânica: áreas deficientes e áreas em nível adequado</li>
-        </ul>
-
-        <a class="module-link" (click)="verModulo('assessoramento')">
-          <span>Ver o módulo</span>
-          <mat-icon class="link-arrow">call_made</mat-icon>
-        </a>
-      </div>
-
-      <div class="module-card">
-        <div class="card-top-bar">
-          <div class="icon-box">
-            <mat-icon>verified</mat-icon>
-          </div>
-          <span class="module-tag">EMISSÃO DE ATESTADOS</span>
-        </div>
-
-        <h3 class="card-title">Atestados VMG</h3>
-        <p class="card-desc">
-          Certificados seguros, transparentes e imutáveis com Identificador Único e cadeia de custódia.
-        </p>
-
-        <ul class="card-features">
-          <li><span class="bullet">◆</span> Identificador Único (IU) por atestado emitido</li>
-          <li><span class="bullet">◆</span> Registro imutável com trilha de auditoria completa</li>
-          <li><span class="bullet">◆</span> Agregação de produtores e rastreabilidade por cadeia de custódia</li>
-        </ul>
-
-        <a class="module-link" (click)="verModulo('atestados')">
-          <span>Ver o módulo</span>
-          <mat-icon class="link-arrow">call_made</mat-icon>
-        </a>
-      </div>
-
-    </div>
-
   </div>
-
-  <app-saida-plataforma></app-saida-plataforma>
-  <app-modelos-camadas></app-modelos-camadas>
-  <app-evidencias-faq></app-evidencias-faq>
 </section>
+<section id="solucoes" class="section container">
+  <span class="eyebrow">Funcionalidades</span>
+  <h2>Soluções para a safra</h2>
+  <div class="cards">
+    @for (modulo of modulos; track modulo.titulo) {
+      <details class="card">
+        <summary><span class="eyebrow">{{ modulo.numero }}</span><strong>{{ modulo.titulo }}</strong><span>{{ modulo.resumo }}</span><span class="more">Ver recursos</span></summary>
+        <ul>@for (item of modulo.recursos; track item) { <li>{{ item }}</li> }</ul>
+      </details>
+    }
+  </div>
+</section>
+<section id="plataforma" class="section alternate">
+  <div class="container">
+    <span class="eyebrow">Plataforma</span><h2>Resultados por gleba</h2>
+    <p>Explore os tipos de informação disponíveis para análise.</p>
+    <div class="tabs" aria-label="Tipos de resultado">
+      @for (aba of abas; track aba.titulo; let i = $index) {
+        <button type="button" [class.selected]="abaAtiva === i" [attr.aria-pressed]="abaAtiva === i" (click)="abaAtiva = i">{{ aba.titulo }}</button>
+      }
+    </div>
+    <div class="result" aria-live="polite">
+      <div><h3>{{ abas[abaAtiva].titulo }}</h3><p>{{ abas[abaAtiva].descricao }}</p></div>
+      <div class="chart-demo" aria-hidden="true">
+        @for (altura of abas[abaAtiva].barras; track $index) {
+          <span [style.height.%]="altura" [style.--ordem]="$index"></span>
+        }
+      </div>
+      <small class="chart-note">Gráfico ilustrativo</small>
+    </div>
+    @if (abaAtiva === 4) {
+      <figure class="map-example"><img src="images/mapa_talhao.webp" alt="Exemplo ilustrativo de mapa de talhão"><figcaption>Exemplo ilustrativo do mapa</figcaption></figure>
+    }
+  </div>
+</section>
+<section id="transparencia" class="section container">
+  <span class="eyebrow">Informação técnica</span><h2>Transparência e conformidade</h2>
+  <p>Consulte a norma, as fontes e a metodologia.</p>
+  <div class="accordions">
+    <details><summary>Portaria SDR/MAPA nº 885/2026</summary><p>Requisitos de credenciamento da Infraestrutura VMG. Consulte o texto e os anexos no <a href="https://mapalegis.datalegis.net/action/ActionDatalegis.php?acao=abrirTextoAto&amp;cod_menu=9922&amp;cod_modulo=657&amp;numeroAto=00000885&amp;orgao=SDR%2FMAPA&amp;seqAto=000&amp;tipo=POR&amp;valorAno=2026" target="_blank" rel="noopener noreferrer">portal do MAPA</a>.</p></details>
+    <details><summary>Bases oficiais e camadas</summary><p>As análises cruzam a geometria declarada com bases socioambientais. Consulte a fonte, a data e a disponibilidade de cada camada no resultado.</p></details>
+    <details><summary>Modelos e metodologia</summary><p>Classificação de culturas, estimativa de rendimento, fenologia, clima, solo e verificação socioambiental. Resultados dependem da cobertura e da validação dos dados.</p></details>
+    <details><summary>Segurança, auditoria e qualidade</summary><p>O registro de evidências, versões e hashes permite rastrear análises e emissões. Consulte os indicadores de qualidade efetivamente medidos.</p></details>
+  </div>
+</section>
+<section class="section alternate"><div class="container">
+  <span class="eyebrow">Como funciona</span><h2>Da gleba ao resultado</h2>
+  <ol class="steps"><li>Delimite a área no mapa.</li><li>Consulte as verificações e evidências.</li><li>Acompanhe a safra e a emissão do atestado, quando elegível.</li></ol>
+  <details><summary>Para quem é a plataforma?</summary><p>Produtores rurais, instituições financeiras, reguladores, tradings e cooperativas podem consultar os recursos conforme seu perfil e permissões.</p></details>
+</div></section>
+<footer class="container footer"><strong>AgroProdes</strong><a href="#inicio">Voltar ao início ↑</a></footer>
