@@ -11,6 +11,9 @@
 
     <mat-card-content>
       <form [formGroup]="cadastroForm" (ngSubmit)="onSubmit()">
+        @if (erroCadastro) {
+          <div class="cadastro-error" role="alert">{{ erroCadastro }}</div>
+        }
 
         <!-- Nome Completo (Lado a Lado) -->
         <div class="form-row">
@@ -71,8 +74,8 @@
 
         <!-- Botões de Ação -->
         <div class="actions-row">
-          <button mat-flat-button color="primary" type="submit" class="btn-submit" [disabled]="cadastroForm.invalid">
-            <mat-icon>person_add</mat-icon> Cadastrar Conta
+          <button mat-flat-button color="primary" type="submit" class="btn-submit" [disabled]="cadastroForm.invalid || enviando">
+            <mat-icon>person_add</mat-icon> {{ enviando ? 'Cadastrando…' : 'Cadastrar Conta' }}
           </button>
 
           <button mat-button type="button" class="btn-back" (click)="voltar()">

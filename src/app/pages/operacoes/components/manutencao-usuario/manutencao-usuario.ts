@@ -78,6 +78,11 @@ export class ManutencaoUsuarioComponent implements OnInit {
 
   carregarUsuarios(page = 0, size = 10) {
     this.erroLista.set(null);
+    if (!this.pessoaServiceLogada.administrador() && !this.pessoaServiceLogada.produtorAtual()?.empresa?.id) {
+      this.dataSource.set([]);
+      this.totalElements.set(0);
+      return;
+    }
     this.manutencaoService.listarTodosUsuarios(page, size).subscribe({
       next: (res: any) => {
         this.dataSource.set(res.content);

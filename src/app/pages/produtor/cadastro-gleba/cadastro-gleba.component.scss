@@ -449,3 +449,31 @@
 
 .actions-row { flex-wrap: wrap; }
 .form-grid-2-columns > .grid-column { min-width: 0; }
+.orientador-cadastro {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0;
+  padding: 16px 20px;
+  border: 1px solid #567842;
+  border-radius: 14px;
+  background: #102b1e;
+  color: #f4f8f5;
+}
+.orientador-avatar {
+  flex: 0 0 82px;
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  object-position: center bottom;
+}
+.orientador-conteudo { flex: 1; min-width: 0; }
+.orientador-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.orientador-cabecalho strong { color: #f4f8f5; font-size: 1rem; }
+.orientador-cabecalho button { --mdc-text-button-label-text-color: #c5ed86; color: #c5ed86; }
+.orientador-etapa { display: block; margin-top: 6px; color: #b8ed7b; font-weight: 700; }
+.orientador-conteudo p { margin: 4px 0 0; color: #e4eee5; line-height: 1.5; }
+@media (max-width: 600px) {
+  .orientador-cadastro { align-items: flex-start; padding: 14px; gap: 12px; }
+  .orientador-avatar { flex-basis: 60px; width: 60px; height: 60px; }
+}

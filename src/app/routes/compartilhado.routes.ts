@@ -7,10 +7,16 @@ export const COMPARTILHADO_ROUTES: Routes = [
     canActivate: [authGuard],
     children: [
       {
-        path: 'glebas',
+        path: 'consulta-gleba',
+        canActivate: [authGuard],
         data: { roles: ['USER_ADMIN', 'USER_ANALISTA', 'USER_PRODUTOR'] },
         loadComponent: () =>
-          import('../pages/monitoramento/analista/components/glebas-list/glebas-list').then(m => m.AppGlebasListComponent)
+          import('../pages/produtor/consulta-gleba/consulta-unificada').then(m => m.ConsultaUnificadaComponent)
+      },
+      {
+        path: 'glebas',
+        pathMatch: 'full',
+        redirectTo: 'consulta-gleba'
       },
       {
         path: 'consulta-car',
@@ -20,7 +26,8 @@ export const COMPARTILHADO_ROUTES: Routes = [
       },
       {
         path: 'glebas/detalhe/:id',
-        data: { roles: ['USER_ADMIN', 'USER_PRODUTOR', 'USER_ANALISTA'] },
+        canActivate: [authGuard],
+        data: { roles: ['USER_ADMIN', 'USER_ANALISTA'] },
         loadComponent: () =>
           import('../pages/monitoramento/analista/components/glebas-list/gleba-detalhe/gleba-detalhe').then(m => m.AppGlebaDetalheComponent)
       }

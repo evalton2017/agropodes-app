@@ -17,10 +17,10 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     label: 'Minhas Glebas',
     icon: 'crop_free',
-    roles: ['USER_PRODUTOR'],
+    roles: ['USER_ADMIN', 'USER_ANALISTA', 'USER_PRODUTOR'],
     children: [
       { route: '/cadastro-gleba', label: 'Cadastrar', icon: 'terrain', roles: ['USER_PRODUTOR'] },
-      { route: '/consulta-gleba', label: 'Consultar', icon: 'search', roles: ['USER_PRODUTOR'] }
+      { route: '/consulta-gleba', label: 'Consultar', icon: 'search', roles: ['USER_ADMIN', 'USER_ANALISTA', 'USER_PRODUTOR'] }
     ]
   },
   {
@@ -85,12 +85,6 @@ export const MENU_ITEMS: MenuItem[] = [
   // ==========================================
   // MENUS EXCLUSIVOS: ANALISTA / ADMIN
   // ==========================================
-  {
-    route: '/glebas',
-    label: 'Glebas',
-    icon: 'map',
-    roles: ['USER_ADMIN', 'USER_ANALISTA']
-  },
   {
     route: '/analista-propriedades',
     label: 'Propriedades',

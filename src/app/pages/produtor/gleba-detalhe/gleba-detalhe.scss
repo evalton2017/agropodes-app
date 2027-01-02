@@ -200,3 +200,78 @@
 @media (max-width: 1200px) {
   .vmg-detalhe-gleba-card-grid { grid-template-columns: 1fr; .bloco-esteira-atividades-wrapper { border-left: none; padding-left: 0; margin-top: 1.5rem; } }
 }
+
+.vmg-detalhe-gleba-card-grid {
+  background: #0e241a;
+  border-color: #355341;
+  color: #edf7ec;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .18);
+
+  .bloco-info-mapa-wrapper .metadados-gleba-content {
+    .sub-label-top, .txt-atualizacao { color: #c3d5c4; }
+    .titulo-gleba { color: #f4fbf1; }
+    .status-badge-vmg {
+      background: #43391b;
+      color: #ffe7a0;
+      &.conforme { background: #d9f6d2; color: #15522b; }
+      &.alerta { background: #ffe1dd; color: #8d201b; }
+    }
+    .metadados-items-grid .meta-item {
+      .icon-green { color: #b4ed5b; }
+      .meta-info {
+        .lbl { color: #bfd3bf; }
+        .val { color: #f4fbf1; overflow-wrap: anywhere; }
+        .val.car-flex .copy-icon { color: #c1d8bd; &:hover { color: #a3e635; } }
+      }
+    }
+    .botoes-acoes-row {
+      flex-wrap: wrap;
+      button.btn-detalhes-completos, button.btn-baixar-atestado-laudo {
+        --mdc-outlined-button-label-text-color: #e6f6dc;
+        --mdc-outlined-button-outline-color: #64836c;
+        color: #e6f6dc;
+        border-color: #64836c;
+        &:hover { background: #28472e; border-color: #a3e635; }
+        &:focus-visible { outline: 2px solid #a3e635; outline-offset: 2px; }
+      }
+    }
+  }
+
+  .bloco-esteira-atividades-wrapper {
+    border-color: #355341;
+    min-width: 0;
+    h3 { color: #f4fbf1; }
+    .timeline-horizontal-vmg-row {
+      overflow-x: auto;
+      padding-bottom: 8px;
+      .step-node {
+        .step-name { color: #d1e1ce; }
+        &.done { .icon-step, .step-status { color: #a3e635; } }
+        &.working { .icon-step, .step-status { color: #ffcf70; } }
+        &.todo { .icon-step, .step-status { color: #c1d2c2; } }
+        &.alert-node { .icon-step, .step-status { color: #ffaaa2 !important; } }
+      }
+      .line-connector {
+        &.done { background: #a3e635; }
+        &.in-progress { background: linear-gradient(90deg, #a3e635, #ffcf70); }
+        &.todo { background: #6b8270; }
+        &.alert-line { background: #ffaaa2 !important; }
+      }
+    }
+    .secao-ultimas-atividades {
+      .header-atividades-row .link-ver-todas { color: #b8ed7b; }
+      .atividades-timeline-vertical-list .atividade-item-row {
+        .atividade-desc { color: #edf7ec; }
+        .atividade-timestamp { color: #c1d2c2; }
+        .status-bullet {
+          &.sucesso { background: #a3e635; }
+          &.info { background: #96caff; }
+          &.alerta { background: #ffaaa2; }
+        }
+      }
+    }
+  }
+}
+@media (max-width: 600px) {
+  .vmg-detalhe-gleba-card-grid .bloco-info-mapa-wrapper { flex-direction: column; }
+}

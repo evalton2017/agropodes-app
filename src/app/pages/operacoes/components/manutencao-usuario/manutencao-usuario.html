@@ -1,9 +1,15 @@
 <div class="usuarios-container">
   <div class="header-action-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
     <h2>Gestão de Usuários</h2>
+    @if (pessoaServiceLogada.administrador()) {
     <button mat-flat-button color="primary" (click)="abrirNovoCadastro()">
       <mat-icon>person_add</mat-icon> Novo Usuário
     </button>
+    } @else if (!pessoaServiceLogada.produtorAtual()?.empresa?.id) {
+      <p>Seu usuário não está vinculado a uma empresa. Solicite o vínculo ao administrador.</p>
+    } @else {
+      <p>Usuários vinculados à sua empresa. O administrador gerencia os vínculos.</p>
+    }
   </div>
 
   @if (erroLista()) { <p role="alert">{{ erroLista() }}</p> }
@@ -117,13 +123,16 @@
           <input matInput type="password" [(ngModel)]="u.password">
         </mat-form-field>
 
-        <mat-form-field appearance="outline" class="full-width" *ngIf="modoEdicao()">
+        <mat-form-field appearance="outline" class="full-width" *ngIf="modoEdicao() && pessoaServiceLogada.administrador()">
           <mat-label>Empresa</mat-label>
           <mat-select [(ngModel)]="u.empresaId">
             <mat-option [value]="null">Sem empresa</mat-option>
             @for (empresa of listaEmpresas(); track empresa.id) { <mat-option [value]="empresa.id">{{ empresa.razaoSocial }}</mat-option> }
           </mat-select>
         </mat-form-field>
+        @if (modoEdicao() && !pessoaServiceLogada.administrador()) {
+          <p>Empresa: {{ u.empresa?.razaoSocial }}. O vínculo é gerenciado pelo administrador.</p>
+        }
         <mat-form-field appearance="outline" class="full-width" *ngIf="modoEdicao()">
           <mat-label>DDD do telefone principal</mat-label>
           <input matInput [(ngModel)]="u.telefoneDdd" maxlength="2">

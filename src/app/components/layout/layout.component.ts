@@ -65,6 +65,8 @@ export class LayoutComponent implements OnInit {
         return item;
       })
       .filter(item => {
+        const tipo = this.pessoaService.produtorAtual()?.tipo;
+        if (item.roles?.length && (!tipo || !item.roles.includes('USER_' + tipo))) return false;
         if (item.route === '/operacoes') return this.pessoaService.podeOperar();
         const temFilhosValidos = item.children && item.children.length > 0;
         const rotaPermitida = item.route ? rotasPermitidas.includes(item.route) : false;

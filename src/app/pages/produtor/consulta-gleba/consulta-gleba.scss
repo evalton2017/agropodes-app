@@ -295,3 +295,71 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Paleta da lista de glebas */
+.consulta-glebas-main-container {
+  .consulta-erro {
+    color: #ffd2cd;
+    background: #49221f;
+    border: 1px solid #b76f68;
+    border-radius: 8px;
+    padding: 12px 16px;
+  }
+  .vmg-table-card-wrapper {
+    background: #0e241a;
+    border-color: #355341;
+    color: #edf7ec;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, .18);
+    .table-header-title-row {
+      h3 { color: #f4fbf1; }
+      .table-search-input-box {
+        input {
+          background: #071810;
+          border-color: #587663;
+          color: #f4fbf1;
+          &::placeholder { color: #c1d1c1; opacity: 1; }
+          &:focus { background: #071810; border-color: #a3e635; outline: 2px solid #a3e635; outline-offset: 2px; }
+        }
+        .search-icon { color: #c1d1c1; }
+      }
+    }
+    .vmg-native-table {
+      th { background: #183527; color: #dbeed8; border-color: #355341; }
+      td { color: #f0f8ee; border-color: #2b4636; }
+      tbody tr:hover { background: #183527; }
+      .status-badge-chip {
+        &.chip-conforme { background: #d9f6d2; color: #15522b; }
+        &.chip-analise { background: #fff0c2; color: #653f00; }
+        &.chip-alerta { background: #ffe1dd; color: #8d201b; }
+      }
+      .actions-buttons-flex-row .btn-action-icon {
+        background: #142f20; border-color: #587663; color: #e4f5de;
+        &.view, &.edit { color: #b4ed5b; }
+        &:hover:not(:disabled) { background: #28472e; border-color: #a3e635; }
+        &:disabled { opacity: .5; cursor: not-allowed; }
+        &:focus-visible { outline: 2px solid #a3e635; outline-offset: 2px; }
+      }
+    }
+    .table-pagination-footer-bar {
+      border-color: #355341; color: #d1e1ce;
+      .pagination-label { color: #d1e1ce; font-size: .825rem; }
+      mat-form-field {
+        --mat-form-field-outlined-outline-color: #78917d;
+        --mat-form-field-outlined-hover-outline-color: #b8ed7b;
+        --mat-form-field-outlined-focus-outline-color: #a3e635;
+        --mat-select-enabled-trigger-text-color: #f4fbf1;
+        --mat-select-enabled-arrow-color: #d1e1ce;
+        --mat-select-focused-arrow-color: #a3e635;
+      }
+      .pagination-nav-selectors {
+        .btn-page-nav, .btn-page-number {
+          background: #142f20; border-color: #587663; color: #edf7ec;
+          &:hover:not(:disabled):not(.active) { background: #28472e; }
+          &:focus-visible { outline: 2px solid #a3e635; outline-offset: 2px; }
+          &:disabled { opacity: .5; cursor: not-allowed; }
+        }
+        .btn-page-number.active { background: #a3e635; border-color: #a3e635; color: #10200c; }
+      }
+    }
+  }
+}

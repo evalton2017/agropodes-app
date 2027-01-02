@@ -39,6 +39,8 @@ export interface ValidarZarcSimplificadoResponse {
   status_validacao: string;
   evidencia?: Record<string, unknown>;
   mensagem: string;
+  janela_consultada?: JanelaGeralZarcResponse | null;
+  status_zarc?: string | null;
 }
 
 

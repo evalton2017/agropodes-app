@@ -1,4 +1,13 @@
 :host { display: block; color-scheme: light; color: #172b20; }
+.cadastro-error {
+  color: #8b1717;
+  background: #fff0ef;
+  border: 1px solid #d99b96;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  line-height: 1.45;
+}
 .cadastro-container {
   display: flex;
   justify-content: center;

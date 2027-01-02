@@ -4,6 +4,7 @@ import {Router} from '@angular/router';
 import Keycloak from 'keycloak-js';
 import {MatDialog} from '@angular/material/dialog';
 import {ConteudoHomeComponent} from '../conteudo-home.component/conteudo-home.component';
+import {environment} from '../../../../environments/environment';
 import {ContatoModalComponent} from '../../../components/modal/email/contato-modal.component';
 
 @Component({
@@ -30,7 +31,7 @@ export class HomePublicoComponent {
     const movimentoReduzido = this.document.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches;
     secao.scrollIntoView({behavior: movimentoReduzido ? 'instant' : 'smooth', block: 'start'});
   }
-  fazerLogin(): void { void this.keycloak.login(); }
+  fazerLogin(): void { void this.keycloak.login({redirectUri: environment.redirectUri}); }
   cadastrarUsuario(): void { void this.router.navigate(['cadastrar-usuario']); }
   abrirModalContato(): void {
     this.dialog.open(ContatoModalComponent, {width: '450px', maxWidth: '95vw', disableClose: true});

@@ -50,8 +50,26 @@
       </div>
     }
 
+    <aside class="orientador-cadastro" aria-label="Orientações do cadastro">
+      <img class="orientador-avatar" src="images/agricultor-orientador.png" alt="" aria-hidden="true">
+      <div class="orientador-conteudo">
+        <div class="orientador-cabecalho">
+          <strong>Orientações do cadastro</strong>
+          <button mat-button type="button" [attr.aria-expanded]="orientacoesVisiveis()" aria-controls="orientacao-etapa" (click)="orientacoesVisiveis.set(!orientacoesVisiveis())">
+            {{ orientacoesVisiveis() ? 'Ocultar orientação' : 'Mostrar orientação' }}
+          </button>
+        </div>
+        @if (orientacoesVisiveis()) {
+          <div id="orientacao-etapa" aria-live="polite" aria-atomic="true">
+            <span class="orientador-etapa">Etapa {{ passoAtual() }} de 5 · {{ orientacoesCadastro[passoAtual() - 1].titulo }}</span>
+            <p>{{ orientacoesCadastro[passoAtual() - 1].texto }}</p>
+          </div>
+        }
+      </div>
+    </aside>
+
     <!-- Configuração central com as 5 etapas rígidas do protótipo -->
-    <mat-stepper [linear]="false" #stepper (animationDone)="onPassoAnimacaoConcluida()">
+    <mat-stepper [linear]="false" #stepper (selectionChange)="aoMudarPasso($event.selectedIndex)" (animationDone)="onPassoAnimacaoConcluida()">
 
 
       <!-- ========================================== -->
@@ -71,8 +89,13 @@
 
                 <!-- Campo do Nome da Propriedade vindo do CAR -->
                 <mat-form-field appearance="outline" class="full-width">
-                  <mat-label>Nome da Propriedade (CAR)</mat-label>
-                  <input matInput formControlName="nome_propriedade" readonly>
+                  <mat-label>Nome da propriedade</mat-label>
+                  <input matInput formControlName="nome_propriedade" maxlength="255"
+                         [readonly]="!!dadosCar()?.nom_imovel?.trim()">
+                  <mat-hint>{{ dadosCar()?.nom_imovel?.trim() ? 'Nome informado pela base CAR' : 'Informe o nome se não estiver disponível no CAR' }}</mat-hint>
+                  @if (formWizard.get('nome_propriedade')?.hasError('maxlength')) {
+                    <mat-error>Informe no máximo 255 caracteres.</mat-error>
+                  }
                 </mat-form-field>
 
                 <mat-form-field appearance="outline" class="full-width">
@@ -279,6 +302,13 @@
                     <p>{{ infoZarc.mensagem_auxiliar }}</p>
                   }
                 </div>
+                <button mat-button type="button" [disabled]="carregandoSugestoes()" (click)="atualizarJanelasZarc()">Atualizar janelas do ZARC</button>
+                @if (infoZarc.cenarios.length && !cenario()) {
+                  <div class="aviso-safra" role="status">
+                    <strong>Selecione o cenário da sua gleba</strong>
+                    <p>Abra as opções para conferir as janelas. Depois, no campo “Cenário ZARC da gleba” abaixo da lista, selecione o solo, a cultivar e o manejo que correspondem à sua área.</p>
+                  </div>
+                }
                 @for (c of (cenario() ? [cenario()!] : infoZarc.cenarios); track c.id) {
                   <details class="aviso-safra" [open]="!!cenario()">
                     <summary>{{ c.tipo_solo }} · {{ c.grupo_cultivar }} · manejo {{ c.codigo_manejo }} · {{ c.numero_portaria }}</summary>
@@ -334,7 +364,10 @@
                 </div>
                 }
               } @else if (statusZarc()?.status_validacao === 'INDISPONIVEL') {
-                <button mat-button type="button" (click)="carregarSugestoesZarc()">Consultar novamente</button>
+                <p role="alert">{{ statusZarc()?.mensagem }}</p>
+                <button mat-button type="button" (click)="atualizarJanelasZarc()">Consultar novamente</button>
+              } @else if (!carregandoSugestoes() && formWizard.get('cultura_declarada')?.value) {
+                <button mat-button type="button" (click)="atualizarJanelasZarc()">Consultar janelas do ZARC</button>
               } @else if (!carregandoSugestoes() && !formWizard.get('cultura_declarada')?.value) {
                 <div class="info-alert-zarc">💡 Selecione a <strong>Cultura Principal</strong> para carregar os períodos de plantio autorizados do ZARC.</div>
               }
@@ -475,7 +508,7 @@
           </mat-card>
 
           <div class="legal-notice-box">
-            <mat-checkbox checked="true" color="primary">
+            <mat-checkbox [checked]="consentimentoLgpd()" (change)="consentimentoLgpd.set($event.checked)" color="primary">
             <span class="legal-text">
               Declaro consentimento regulatório nos termos da LGPD para este dispositivo assinar criptograficamente esta transação distribuída, anexando-a imutavelmente ao livro-razão (Ledger Audit).
             </span>
@@ -484,7 +517,7 @@
 
           <div class="actions-row">
             <button mat-button [disabled]="carregando()" (click)="voltarPasso()">Voltar</button>
-            <button mat-raised-button color="success" [disabled]="carregando() || !isPasso4Valido || !revisado"  (click)="finalizarCadastro()">
+            <button mat-raised-button color="primary" [disabled]="carregando() || !isPasso4Valido || !revisado || !consentimentoLgpd()"  (click)="finalizarCadastro()">
               {{ carregando() ? 'Gravando Blocos...' : planejando ? 'Salvar planejamento' : 'Solicitar monitoramento' }}
             </button>
           </div>

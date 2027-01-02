@@ -9,11 +9,6 @@ export const PRODUTOR_ROUTES: Routes = [
     data: { roles: ['USER_PRODUTOR'] },
     children: [
       {
-        path: 'consulta-gleba',
-        loadComponent: () =>
-          import('../pages/produtor/consulta-gleba/consulta-gleba').then(m => m.ConsultaGlebaComponent)
-      },
-      {
         path: 'cadastro-gleba',
         loadComponent: () =>
           import('../pages/produtor/cadastro-gleba/cadastro-gleba.component').then(m => m.CadastroGlebaComponent)

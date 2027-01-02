@@ -137,10 +137,12 @@ export class ConsultaGlebaComponent implements OnInit {
   }
 
   public visualizarGleba(idGleba: number): void {
+    this.erroLaudo.set('');
     this.produtorService.obterDetalheLaudoGleba(idGleba).subscribe({
       next: (res) => {
         this.glebaSelecionada.set(res);
-      }
+      },
+      error: () => this.erroLaudo.set('Não foi possível carregar o laudo. Tente novamente em instantes.')
     })
   }
 
@@ -176,6 +178,7 @@ export class ConsultaGlebaComponent implements OnInit {
 
   public desativando = signal<number | null>(null);
   public erroDesativacao = signal('');
+  public erroLaudo = signal('');
 
   public desativarGleba(id: number): void {
     if (this.desativando() !== null || !window.confirm(

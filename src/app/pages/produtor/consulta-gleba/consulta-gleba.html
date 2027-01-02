@@ -1,5 +1,6 @@
 <div class="consulta-glebas-main-container">
-  @if (erroDesativacao()) { <p role="alert" style="color:#b42318">{{ erroDesativacao() }}</p> }
+  @if (erroDesativacao()) { <p role="alert" class="consulta-erro">{{ erroDesativacao() }}</p> }
+  @if (erroLaudo()) { <p role="alert" class="consulta-erro">{{ erroLaudo() }}</p> }
 
 
   <!-- SEÇÃO DE CARREGAMENTO ASSÍNCRONO -->
@@ -21,6 +22,7 @@
         <!-- VINCULAÇÃO DA FUNÇÃO DE PESQUISA POR INPUT -->
         <div class="table-search-input-box">
           <input type="text"
+                 aria-label="Buscar gleba, cultura ou município"
                  [value]="termoBusca()"
                  (input)="atualizarTermoBusca($event)"
                  placeholder="Buscar gleba, cultura ou município...">
@@ -69,7 +71,7 @@
 
                     <button class="btn-action-icon" title="Desativar gleba" aria-label="Desativar gleba"
                             [disabled]="desativando() !== null" (click)="desativarGleba(gleba.idGleba)">
-                      <mat-icon>archive</mat-icon>
+                      <mat-icon>close</mat-icon>
                     </button>
 
                     <button class="btn-action-icon edit" title="Alterar Cultura" (click)="editarGleba(gleba)">
@@ -100,9 +102,9 @@
 
         <!-- SELETOR DINÂMICO DE REGISTROS POR PÁGINA (IGUAL AO PROTÓTIPO CORRIGIDO) -->
         <div class="pagination-sizer-flex-row" style="display: flex; align-items: center; gap: 8px;">
-          <span style="font-size: 0.825rem; color: #64748b;">Exibir:</span>
+          <span class="pagination-label">Exibir:</span>
           <mat-form-field appearance="outline" style="width: 80px; margin-bottom: -1.25rem;">
-            <mat-select [value]="itensPorPagina()" (selectionChange)="alterarItensPorPagina($event)">
+            <mat-select aria-label="Glebas por página" [value]="itensPorPagina()" (selectionChange)="alterarItensPorPagina($event)">
               @for (opcao of opcoesItensPorPagina; track opcao) {
                 <mat-option [value]="opcao">{{ opcao }}</mat-option>
               }

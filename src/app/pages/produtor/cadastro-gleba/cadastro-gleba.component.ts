@@ -91,6 +91,7 @@ export class CadastroGlebaComponent implements OnInit {
   public decendioSelecionado = signal<number | null>(null);
   public sugestoesZarcDisponiveis = signal<JanelaGeralZarcResponse | null>(null);
   public carregandoSugestoes = signal<boolean>(false);
+  public consentimentoLgpd = signal<boolean>(false);
   public readonly anoAtual = new Date().getFullYear();
 
   private readonly fb = inject(FormBuilder);
@@ -101,6 +102,14 @@ export class CadastroGlebaComponent implements OnInit {
   private readonly dialog = inject(MatDialog);
 
   passoAtual = signal<number>(1);
+  orientacoesVisiveis = signal(true);
+  readonly orientacoesCadastro = [
+    { titulo: 'Dados gerais', texto: 'Informe o CAR e o nome da gleba. Se o nome da propriedade não vier da base, você poderá preenchê-lo.' },
+    { titulo: 'Localização', texto: 'Confira no mapa a localização e o município informados para o imóvel.' },
+    { titulo: 'Delimitação', texto: 'Desenhe no mapa o limite da área que deseja monitorar.' },
+    { titulo: 'Informações agrícolas', texto: 'Escolha a cultura e a safra, informe o volume e as datas. Se conhecer, selecione o cenário ZARC da sua área.' },
+    { titulo: 'Revisão', texto: 'Confira os dados e os avisos. Se estiver de acordo, registre seu consentimento e envie a solicitação.' }
+  ];
   carregando = signal<boolean>(false);
   erroMensagem = signal<string | null>(null);
 
@@ -178,7 +187,7 @@ export class CadastroGlebaComponent implements OnInit {
 
     this.formWizard = this.fb.group({
       nome_gleba: ['Plantação Soja 2026', [Validators.required, Validators.maxLength(150)]],
-      nome_propriedade: [{value: '', disabled: true}],
+      nome_propriedade: ['', [Validators.maxLength(255)]],
       codigo_interno: ['FBV-01'],
       matricula_transcricao: ['12.345'],
       numero_car: ['', [Validators.required]],
@@ -239,7 +248,7 @@ export class CadastroGlebaComponent implements OnInit {
   // 3. Injeção no envio do payload final
   finalizarCadastro(): void {
     const produtorAtual = this.produtor();
-    if (!produtorAtual || !produtorAtual.id || this.formWizard.invalid || !this.revisado || !this.isPasso4Valido) return;
+    if (!produtorAtual || !produtorAtual.id || this.formWizard.invalid || !this.revisado || !this.isPasso4Valido || !this.consentimentoLgpd()) return;
 
     this.carregando.set(true);
 
@@ -247,6 +256,7 @@ export class CadastroGlebaComponent implements OnInit {
 
     const payload = {
       ...formValues,
+      consentimento_lgpd_ledger: this.consentimentoLgpd(),
       id_produtor: produtorAtual.id,
       cultura_declarada: formValues.cultura_declarada,
       cultura_declarada_ia: formValues.cultura_declarada_ia, // 🟢 ENVIADO PARA A REQUISICAOGLEBA (API)
@@ -399,7 +409,7 @@ export class CadastroGlebaComponent implements OnInit {
             const mudouCar = this.dadosCar()?.cod_imovel !== res.cod_imovel;
             this.formWizard.patchValue({
               numero_car: res.cod_imovel,
-              nome_propriedade: res.nom_imovel || '',
+              nome_propriedade: res.nom_imovel?.trim() || (mudouCar && this.dadosCar() ? '' : this.formWizard.get('nome_propriedade')?.value || ''),
               codigo_municipio: municipio,
               estado: uf,
               bacia_hidrografica: '',
@@ -444,7 +454,6 @@ export class CadastroGlebaComponent implements OnInit {
   }
 
   avancarPasso(): void {
-    this.passoAtual.update(p => p + 1);
     setTimeout(() => {
       this.stepper.next();
       this.executarSincronizacaoMapa();
@@ -452,12 +461,19 @@ export class CadastroGlebaComponent implements OnInit {
   }
 
   voltarPasso(): void {
-    if (this.passoAtual() > 1) {
-      this.passoAtual.update(p => p - 1);
+    if (this.stepper && this.stepper.selectedIndex > 0) {
       setTimeout(() => {
         this.stepper.previous();
         this.executarSincronizacaoMapa();
       });
+    }
+  }
+
+  aoMudarPasso(index: number): void {
+    this.passoAtual.set(index + 1);
+    this.executarSincronizacaoMapa();
+    if (index === 3 && !this.sugestoesZarcDisponiveis() && !this.carregandoSugestoes()) {
+      this.atualizarJanelasZarc();
     }
   }
 
@@ -663,6 +679,40 @@ export class CadastroGlebaComponent implements OnInit {
       });
   }
 
+  public atualizarJanelasZarc(): void {
+    const {cultura_declarada, cultura_zarc, codigo_municipio, safra} = this.formWizard.getRawValue();
+    if (!cultura_declarada || !codigo_municipio || !safra) return;
+    const consulta = ++this.consulta;
+    this.revisao++;
+    this.statusZarc.set(null);
+    this.carregandoSugestoes.set(true);
+    this.glebaService.obtenerJanelaGeralZarc(cultura_zarc || cultura_declarada, Number(codigo_municipio), safra)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: info => {
+          if (consulta !== this.consulta) return;
+          this.carregandoSugestoes.set(false);
+          this.sugestoesZarcDisponiveis.set(info);
+          this.datasGerais.set(intervalos(info.cenarios, this.periodo?.inicio ?? '', this.periodo?.fim ?? ''));
+          const atual = this.cenario();
+          const atualizado = atual ? info.cenarios.find(c => c.id === atual.id) ?? null : null;
+          this.cenario.set(atualizado);
+          const data = this.formWizard.get('data_estimada_plantio')?.value;
+          const janela = [...(atualizado?.janelas ?? []), ...(atualizado?.acima ?? [])]
+            .find(j => data >= j.inicio && data <= j.fim);
+          this.decendioSelecionado.set(janela?.decendio ?? null);
+        },
+        error: () => {
+          if (consulta !== this.consulta) return;
+          this.carregandoSugestoes.set(false);
+          this.sugestoesZarcDisponiveis.set(null);
+          this.cenario.set(null);
+          this.decendioSelecionado.set(null);
+          this.statusZarc.set({status_validacao: 'INDISPONIVEL', mensagem: 'Falha ao consultar o ZARC. Tente novamente.'});
+        }
+      });
+  }
+
   public selecionarJanelaObrigatoria(janela: JanelaSugerida): void {
     this.formWizard.get('data_estimada_plantio')?.setValue(janela.inicio < this.minPlantio ? this.minPlantio : janela.inicio);
   }
@@ -700,6 +750,26 @@ export class CadastroGlebaComponent implements OnInit {
         next: (resposta) => {
           if (versao !== this.revisao) return;
           this.revisao++;
+          // A validação devolve a mesma consulta utilizada para decidir.
+          // Descartar uma consulta anterior ainda em trânsito.
+          this.consulta++;
+          this.carregandoSugestoes.set(false);
+          const janela = resposta.janela_consultada;
+          this.sugestoesZarcDisponiveis.set(janela ?? null);
+          if (janela) {
+            this.datasGerais.set(intervalos(janela.cenarios, this.periodo?.inicio ?? '', this.periodo?.fim ?? ''));
+            const atual = this.cenario();
+            if (atual) this.cenario.set(janela.cenarios.find(c => c.id === atual.id) ?? null);
+            const selecionado = this.cenario();
+            const data = this.formWizard.get('data_estimada_plantio')?.value;
+            const faixa = [...(selecionado?.janelas ?? []), ...(selecionado?.acima ?? [])]
+              .find(j => data >= j.inicio && data <= j.fim);
+            this.decendioSelecionado.set(faixa?.decendio ?? null);
+          } else {
+            this.datasGerais.set('');
+            this.cenario.set(null);
+            this.decendioSelecionado.set(null);
+          }
           this.statusZarc.set(resposta);
           if (resposta.status_validacao !== 'CONFORME') {
             this.statusZarc.set({...resposta, status_validacao: 'AGUARDANDO_ZARC'});
